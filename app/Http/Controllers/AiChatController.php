@@ -66,7 +66,12 @@ class AiChatController extends Controller
                 }
 
                 if ($replyText === null) {
-                    if ($response->successful()) {
+                    if (is_array($body) && isset($body['error']) && is_array($body['error'])) {
+                        $errorMessage = $body['error']['message'] ?? 'LLM provider rejected the request.';
+                        $replyText = 'LLM provider error: ' . $errorMessage;
+                    } elseif (is_array($body) && isset($body['error']) && is_string($body['error'])) {
+                        $replyText = 'LLM provider error: ' . $body['error'];
+                    } elseif ($response->successful()) {
                         // Return sanitized raw text as a fallback instead of json_encode which may fail on invalid UTF-8
                         $sanitized = mb_convert_encoding($raw, 'UTF-8', 'UTF-8');
                         $replyText = $sanitized !== '' ? $sanitized : 'LLM server returned an empty response.';
@@ -227,6 +232,7 @@ class AiChatController extends Controller
             'response',
             'result',
             'output',
+            'content',
         ];
 
         foreach ($candidates as $key) {
@@ -235,8 +241,16 @@ class AiChatController extends Controller
             }
         }
 
-        if (isset($body['message']['content']) && is_string($body['message']['content'])) {
+        if (isset($body['message']) && is_array($body['message']) && isset($body['message']['content']) && is_string($body['message']['content'])) {
             return $body['message']['content'];
+        }
+
+        if (isset($body['error']) && is_array($body['error']) && isset($body['error']['message']) && is_string($body['error']['message'])) {
+            return 'LLM provider error: ' . $body['error']['message'];
+        }
+
+        if (isset($body['error']) && is_string($body['error'])) {
+            return 'LLM provider error: ' . $body['error'];
         }
 
         if (isset($body['choices']) && is_array($body['choices'])) {
@@ -247,6 +261,26 @@ class AiChatController extends Controller
 
                 if (isset($choice['message']['content']) && is_string($choice['message']['content'])) {
                     return $choice['message']['content'];
+                }
+
+                if (isset($choice['content']) && is_string($choice['content'])) {
+                    return $choice['content'];
+                }
+
+                if (isset($choice['delta']['content']) && is_string($choice['delta']['content'])) {
+                    return $choice['delta']['content'];
+                }
+            }
+        }
+
+        if (isset($body['output_text']) && is_string($body['output_text'])) {
+            return $body['output_text'];
+        }
+
+        if (isset($body['content']) && is_array($body['content'])) {
+            foreach ($body['content'] as $item) {
+                if (isset($item['text']) && is_string($item['text'])) {
+                    return $item['text'];
                 }
             }
         }
@@ -259,7 +293,14 @@ class AiChatController extends Controller
                 if (isset($item['text']) && is_string($item['text'])) {
                     return $item['text'];
                 }
+                if (isset($item['content']) && is_string($item['content'])) {
+                    return $item['content'];
+                }
             }
+        }
+
+        if (isset($body['message']) && is_string($body['message'])) {
+            return $body['message'];
         }
 
         return null;
