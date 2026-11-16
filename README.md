@@ -53,9 +53,42 @@ In order to ensure that the Laravel community is welcoming to all, please review
 
 If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-## Railway deployment
+## Deployment targets
 
-This project is ready to deploy on Railway using the included `Dockerfile` and `railway.json` files.
+This project is ready to deploy on Render or Railway using the included Docker setup.
+
+### Render deployment
+
+Create a new `Web Service` on Render using the repository and select the Docker runtime.
+
+Use these environment variables in the Render dashboard:
+
+```bash
+APP_NAME=ClickFix
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://your-render-domain.onrender.com
+APP_KEY=base64:generate_a_new_key_here
+TECHNICIAN_ACCESS_CODE=CHANGE_ME
+
+DB_CONNECTION=pgsql
+DB_HOST=aws-0-ap-northeast-1.pooler.supabase.com
+DB_PORT=5432
+DB_DATABASE=postgres
+DB_USERNAME=postgres.your_project_ref
+DB_PASSWORD=your_supabase_password
+DB_SSLMODE=require
+
+SESSION_DRIVER=file
+SESSION_SECURE_COOKIE=true
+SESSION_SAME_SITE=lax
+```
+
+You can also use the included `render.yaml` file as a starting point.
+
+### Railway deployment
+
+This project is also ready to deploy on Railway using the included `Dockerfile` and `railway.json` files.
 
 Required Railway environment variables:
 

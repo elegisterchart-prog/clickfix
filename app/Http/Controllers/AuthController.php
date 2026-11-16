@@ -33,15 +33,28 @@ class AuthController extends Controller
         $user = User::where('email', strtolower(trim($credentials['email'])))->first();
         $legacyPasswords = ['password123', 'Password123!', 'password'];
 
-        if ($user && in_array($credentials['password'], $legacyPasswords, true)) {
-            foreach ($legacyPasswords as $legacyPassword) {
-                if (Hash::check($legacyPassword, $user->password)) {
-                    $user->password = Hash::make($credentials['password']);
-                    $user->save();
-                    Auth::login($user, $request->boolean('remember'));
-                    $request->session()->regenerate();
+        if ($user) {
+            $passwordLooksHashed = is_string($user->password) && preg_match('/^\$2[aby]\$\d{2}\$/', $user->password) === 1;
 
-                    return $this->redirectAfterLogin();
+            if (! $passwordLooksHashed && $user->password === $credentials['password']) {
+                $user->password = Hash::make($credentials['password']);
+                $user->save();
+                Auth::login($user, $request->boolean('remember'));
+                $request->session()->regenerate();
+
+                return $this->redirectAfterLogin();
+            }
+
+            if (in_array($credentials['password'], $legacyPasswords, true)) {
+                foreach ($legacyPasswords as $legacyPassword) {
+                    if (Hash::check($legacyPassword, $user->password)) {
+                        $user->password = Hash::make($credentials['password']);
+                        $user->save();
+                        Auth::login($user, $request->boolean('remember'));
+                        $request->session()->regenerate();
+
+                        return $this->redirectAfterLogin();
+                    }
                 }
             }
         }
@@ -53,6 +66,16 @@ class AuthController extends Controller
 
     protected function redirectAfterLogin()
     {
+        $user = Auth::user();
+
+        if ($user && $user->role === 'admin') {
+            return redirect()->intended(route('admin.dashboard'));
+        }
+
+        if ($user && $user->role === 'technician') {
+            return redirect()->intended(route('technician.dashboard'));
+        }
+
         return redirect()->intended(route('home'));
     }
 
@@ -72,7 +95,7 @@ class AuthController extends Controller
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
-            'password' => $data['password'],
+            'password' => Hash::make($data['password']),
         ]);
 
         Auth::login($user);

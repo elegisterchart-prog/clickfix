@@ -22,7 +22,7 @@ class DevUserSeeder extends Seeder
         $user = User::create([
             'name' => 'Dev Local',
             'email' => $email,
-            'password' => $defaultPassword,
+            'password' => Hash::make($defaultPassword),
             'role' => 'admin'
         ]);
 

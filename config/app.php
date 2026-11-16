@@ -15,9 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
-    'llm_api_url' => env('LLM_API_URL', 'http://127.0.0.1:5000/generate'),
+    'llm_api_url' => env('LLM_API_URL', ''),
     'llm_api_key' => env('LLM_API_KEY', ''),
-    'llm_model' => env('LLM_MODEL', 'local-model'),
+    'llm_model' => env('LLM_MODEL', 'gpt-4o-mini'),
 
     /*
     |--------------------------------------------------------------------------

@@ -33,4 +33,4 @@ RUN if [ ! -f .env ]; then cp .env.example .env; fi \
 
 EXPOSE 80
 
-CMD ["bash", "-lc", "php artisan migrate --force && apache2-foreground"]
+CMD ["bash", "-lc", "php artisan migrate --force --no-interaction || true; apache2-foreground"]

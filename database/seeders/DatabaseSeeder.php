@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@example.com'],
             [
                 'name' => 'Admin User',
-                'password' => $defaultPassword,
+                'password' => Hash::make($defaultPassword),
                 'role' => 'admin',
             ]
         );
@@ -33,7 +33,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'technician@example.com'],
             [
                 'name' => 'Technician User',
-                'password' => $defaultPassword,
+                'password' => Hash::make($defaultPassword),
                 'role' => 'technician',
             ]
         );
@@ -42,7 +42,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'user@example.com'],
             [
                 'name' => 'Customer User',
-                'password' => $defaultPassword,
+                'password' => Hash::make($defaultPassword),
                 'role' => 'user',
             ]
         );

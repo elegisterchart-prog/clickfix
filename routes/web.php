@@ -40,7 +40,7 @@ if (env('APP_ENV') === 'local') {
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
-            'password' => $data['password'],
+            'password' => Hash::make($data['password']),
         ]);
 
         auth()->login($user);
