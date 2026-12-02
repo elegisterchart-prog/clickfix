@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f4f7fb">
+    <meta name="theme-color" content="#070b12">
     <title>{{ config('app.name', 'ClickFix') }}</title>
     <style>
         :root {
@@ -161,6 +161,7 @@
         }
     </style>
     <link rel="stylesheet" href="{{ asset('css/design-system.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/dark-tech.css') }}">
 </head>
 <body>
     <div class="bg-static" aria-hidden="true"></div>
