@@ -26,8 +26,21 @@ if errorlevel 1 (
 )
 
 echo [3/4] Preparing Laravel app...
-php artisan key:generate --force >nul 2>&1
+findstr /r /c:"^APP_KEY=$" .env >nul
+if not errorlevel 1 (
+    php artisan key:generate
+    if errorlevel 1 (
+        echo ERROR: Could not generate APP_KEY.
+        pause
+        exit /b 1
+    )
+)
 php artisan migrate --force
+if errorlevel 1 (
+    echo ERROR: Database migrations failed.
+    pause
+    exit /b 1
+)
 
 echo [4/4] Starting Laravel server...
 echo Serving on http://127.0.0.1:8000

@@ -8,7 +8,6 @@ use App\Models\RepairRequest;
 use App\Models\Warranty;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
@@ -90,7 +89,7 @@ class AdminController extends Controller
     public function updateUserRole(Request $request, $id)
     {
         $data = $request->validate([
-            'role' => ['required', 'string'],
+            'role' => ['required', Rule::in(['admin', 'technician', 'user'])],
         ]);
 
         $user = User::findOrFail($id);

@@ -79,9 +79,11 @@ DB_USERNAME=postgres.your_project_ref
 DB_PASSWORD=your_supabase_password
 DB_SSLMODE=require
 
-SESSION_DRIVER=file
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
 SESSION_SECURE_COOKIE=true
 SESSION_SAME_SITE=lax
+CACHE_STORE=database
 ```
 
 You can also use the included `render.yaml` file as a starting point.
@@ -107,9 +109,10 @@ DB_DATABASE=postgres
 DB_USERNAME=postgres.your_project_ref
 DB_PASSWORD=your_supabase_password
 DB_SSLMODE=require
-SESSION_DRIVER=file
+SESSION_DRIVER=database
 SESSION_SECURE_COOKIE=true
 SESSION_SAME_SITE=lax
+CACHE_STORE=database
 ```
 
 Then deploy the repo to Railway and it will automatically build with Docker and run the migrations on start.
@@ -138,10 +141,11 @@ DB_USERNAME=postgres.your_project_ref
 DB_PASSWORD=your_supabase_password
 DB_SSLMODE=require
 
-SESSION_DRIVER=file
+SESSION_DRIVER=database
 SESSION_LIFETIME=120
 SESSION_SECURE_COOKIE=true
 SESSION_SAME_SITE=lax
+CACHE_STORE=database
 ```
 
 ### Deploy checklist
@@ -149,18 +153,19 @@ SESSION_SAME_SITE=lax
 1. Copy `.env.example` to `.env` locally and fill in real values.
 2. Generate Laravel app key:
    ```bash
-   php artisan key:generate --force
+   php artisan key:generate
    ```
-3. Run database migrations:
+   Run this only when `APP_KEY` is empty; changing it invalidates existing sessions.
+3. Configure `APP_KEY` once in the hosting platform's secret manager. Do not generate a new key on every deploy.
+4. Take a database backup, then run database migrations:
    ```bash
    php artisan migrate --force
    ```
-4. Seed the dev user if needed:
-   ```bash
-   php artisan db:seed --class=DevUserSeeder
-   ```
 5. Configure the server to serve the Laravel app on HTTPS and use the correct `APP_URL`.
-6. Do not commit `.env` or any secret values to a public Git repository.
+6. Verify `/up`, login, registration, AI error handling, and repair assignment before routing traffic.
+7. Do not run sample account seeders in production or commit `.env`/secret values to a public Git repository.
+
+Changing `APP_KEY` invalidates existing sessions and may make previously encrypted application data unreadable. If a key or session cookie may have been exposed, rotate it deliberately, expect users to sign in again, and verify any encrypted data dependencies first.
 
 ### Recommended hosting pattern
 
@@ -179,9 +184,10 @@ If you want to run this application on another machine, use the local PHP built-
 
 2. Generate the app key and run migrations:
    ```bash
-   php artisan key:generate --force
+   php artisan key:generate
    php artisan migrate --force
    ```
+   Run `key:generate` only when `APP_KEY` is empty.
 
 3. Start the app:
    ```bash
@@ -200,33 +206,20 @@ Double-click `autorun.bat` on Windows or run `./autorun.sh` on Linux/macOS.
 It will:
 
 - copy `.env.example` to `.env` if needed
-- start the app with Docker Compose if Docker is installed
-- otherwise fall back to PHP built-in server if `php` is available
-- run database migrations automatically
+- generate `APP_KEY` only when it is empty
+- run database migrations and stop if they fail
+- start the PHP built-in server
 
-1. Copy the example environment file if you need a local `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-
-2. Build and start the app:
-   ```bash
-   docker compose up --build
-   ```
-
-3. Open the app in your browser:
+Open the app in your browser:
    ```text
-   http://localhost:8080
+   http://127.0.0.1:8000
    ```
 
-4. To stop the app:
-   ```bash
-   docker compose down
-   ```
+The Dockerfile is used by the configured hosting platforms. No local Docker Compose file or Fly.io GitHub Actions workflow is currently included.
 
-## Deploying to Fly.io with GitHub
+## Deploying to Fly.io
 
-This project is ready to deploy to Fly.io using Docker and GitHub Actions.
+The Fly.io configuration uses SQLite on a persistent volume and can be deployed manually.
 
 1. Create a Fly.io account and install the CLI locally:
 
@@ -246,14 +239,8 @@ flyctl apps create clickfix-app --region sin
 flyctl volumes create laravel_sqlite --region sin --size 1
 ```
 
-4. Add GitHub repository secrets:
-
-- `FLY_API_TOKEN`
-- `FLY_APP_NAME`
-
-5. Push to the `main` branch to trigger deployment automatically. The workflow is in `.github/workflows/deploy-fly.yml`.
-
-6. If you want to deploy manually:
+4. Configure the required Fly secrets, including `APP_KEY`, and verify `APP_URL`.
+5. Deploy manually:
 
 ```bash
 flyctl deploy

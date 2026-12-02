@@ -21,7 +21,8 @@ class RepairRequestController extends Controller
             'phone' => 'required|string|max:50',
             'details' => 'required|string|max:255',
             'priority' => 'nullable|in:low,normal,high',
-            'attachments.*' => 'nullable|file|max:51200'
+            'attachments' => 'nullable|array|max:5',
+            'attachments.*' => 'nullable|file|max:51200|mimes:jpg,jpeg,png,heic,webp,mp4,mov,avi,mkv,webm'
         ]);
 
         $data['user_id'] = Auth::id();
@@ -99,6 +100,10 @@ class RepairRequestController extends Controller
             abort(403);
         }
 
+        if (strcasecmp((string) $r->assigned_to, (string) Auth::user()->email) !== 0) {
+            abort(403);
+        }
+
         $data = $request->validate([
             'status' => 'required|in:open,in_progress,closed'
         ]);
@@ -115,7 +120,12 @@ class RepairRequestController extends Controller
     public function downloadAttachment($id, $index)
     {
         $r = RepairRequest::findOrFail($id);
-        if (Auth::user()->role !== 'admin' && ! $this->userCanAccessRepair($r)) {
+        $user = Auth::user();
+        $isAdmin = $user->role === 'admin';
+        $isAssignedTechnician = $user->role === 'technician'
+            && strcasecmp((string) $r->assigned_to, (string) $user->email) === 0;
+
+        if (! $isAdmin && ! $isAssignedTechnician && ! $this->userCanAccessRepair($r)) {
             abort(403);
         }
 

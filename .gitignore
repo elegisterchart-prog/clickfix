@@ -3,6 +3,20 @@
 .env
 .env.backup
 .env.production
+# Local QA captures can contain session cookies, CSRF tokens, and response headers.
+/authtest-cookie*.txt
+/cookie*.txt
+/dev-*-cookie.txt
+/headers_*.txt
+/login*_headers.txt
+/localtest-cookie.txt
+/publictest-cookie.txt
+/public-auth-flow.txt
+/dashboard*.html
+/login*.html
+/repair[0-9]*.html
+/tech_repair*.html
+/tmp_*.html
 .phpactor.json
 .phpunit.result.cache
 /.codex

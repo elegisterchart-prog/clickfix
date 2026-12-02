@@ -20,12 +20,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 COPY . /var/www/html
 
-RUN if [ ! -f .env ]; then cp .env.example .env; fi \
-    && composer install --no-interaction --no-plugins --no-scripts --prefer-dist --no-progress \
-    && php artisan key:generate --force \
-    && php artisan config:clear \
-    && php artisan route:clear \
-    && php artisan view:clear \
+RUN composer install --no-interaction --no-plugins --no-scripts --prefer-dist --no-progress \
     && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && a2enmod rewrite \
     && sed -ri -e 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
@@ -33,4 +28,4 @@ RUN if [ ! -f .env ]; then cp .env.example .env; fi \
 
 EXPOSE 80
 
-CMD ["bash", "-lc", "php artisan migrate --force --no-interaction || true; apache2-foreground"]
+CMD ["bash", "-lc", "test -n \"$APP_KEY\" || { echo 'APP_KEY is required' >&2; exit 1; }; php artisan migrate --force --no-interaction && apache2-foreground"]

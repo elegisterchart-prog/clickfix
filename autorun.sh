@@ -22,7 +22,9 @@ if ! command -v php >/dev/null 2>&1; then
 fi
 
 echo "[3/4] Preparing Laravel app..."
-php artisan key:generate --force
+if grep -q '^APP_KEY=$' .env; then
+  php artisan key:generate
+fi
 php artisan migrate --force
 
 echo "[4/4] Starting Laravel server..."

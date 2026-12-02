@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,13 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Trust any proxy (Render, Railway, etc.) and allow all hostnames temporarily to avoid
-        // Symfony "400 Bad Request" errors caused by strict host validation from proxies.
-        // This is a pragmatic, temporary measure for deployment debugging — consider
-        // restricting the trusted host patterns before promoting to long-term production.
+        // Keep proxy support for the hosted platforms; derive accepted hosts from APP_URL.
         $middleware->trustProxies(at: '*');
-        $middleware->trustHosts(['^.*$']);
-        $middleware->validateCsrfTokens(except: ['login', 'register', 'dev/create-user', 'logout']);
+        $middleware->trustHosts();
+        $middleware->validateCsrfTokens();
+        $middleware->append(SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -19,10 +19,15 @@ class RepairUpdateController extends Controller
             return redirect()->route('login')->with('error', 'กรุณาเข้าสู่ระบบช่างก่อน');
         }
 
+        if (strcasecmp((string) $repair->assigned_to, (string) Auth::user()->email) !== 0) {
+            abort(403);
+        }
+
         $data = $request->validate([
             'status' => 'nullable|in:confirmed,in_progress,closed',
             'message' => 'nullable|string',
-            'attachments.*' => 'nullable|file|max:51200'
+            'attachments' => 'nullable|array|max:5',
+            'attachments.*' => 'nullable|file|max:51200|mimes:jpg,jpeg,png,heic,webp,mp4,mov,avi,mkv,webm'
         ]);
 
         $update = RepairUpdate::create([
@@ -53,7 +58,7 @@ class RepairUpdateController extends Controller
 
         // update repair status if provided
         if (! empty($data['status'])) {
-            $repair->status = $data['status'];
+            $repair->status = $data['status'] === 'confirmed' ? 'open' : $data['status'];
             $repair->save();
         }
 
@@ -81,7 +86,14 @@ class RepairUpdateController extends Controller
         $repair = RepairRequest::findOrFail($repairId);
         $update = $repair->updates()->findOrFail($updateId);
 
-        if (Auth::user()->role !== 'admin' && $repair->user_id !== Auth::id() && $update->user_id !== Auth::id()) {
+        $user = Auth::user();
+        $isAdmin = $user->role === 'admin';
+        $isOwner = $repair->user_id === $user->id
+            || ($repair->email && strcasecmp($repair->email, (string) $user->email) === 0);
+        $isAssignedTechnician = $user->role === 'technician'
+            && strcasecmp((string) $repair->assigned_to, (string) $user->email) === 0;
+
+        if (! $isAdmin && ! $isOwner && ! $isAssignedTechnician) {
             abort(403);
         }
 

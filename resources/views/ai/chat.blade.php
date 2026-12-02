@@ -67,11 +67,11 @@
             },
             body: JSON.stringify({ message: msg })
         }).then(async r => {
-            const text = await r.text();
+            const data = await r.json().catch(() => ({}));
             if (!r.ok) {
-                throw new Error('HTTP ' + r.status + ': ' + text);
+                throw new Error(data.reply || 'บริการไม่พร้อมใช้งาน (HTTP ' + r.status + ')');
             }
-            return JSON.parse(text);
+            return data;
         }).then(data => {
             if (data && data.reply) {
                 appendMessage('assistant', data.reply);

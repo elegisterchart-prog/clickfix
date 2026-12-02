@@ -9,11 +9,11 @@ kill_timeout = "5s"
 [env]
   APP_ENV = "production"
   APP_DEBUG = "false"
-  PORT = "8080"
+  PORT = "80"
   DB_CONNECTION = "sqlite"
 
 [http_service]
-  internal_port = 8080
+  internal_port = 80
   force_https = true
   auto_stop_machines = true
   auto_start_machines = true

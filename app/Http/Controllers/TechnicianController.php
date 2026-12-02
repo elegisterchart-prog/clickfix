@@ -59,7 +59,7 @@ class TechnicianController extends Controller
         $order = \App\Models\Order::where('assigned_to', $technicianEmail)->findOrFail($id);
 
         $data = $request->validate([
-            'clip' => 'required|file|max:51200', // max 50MB
+            'clip' => 'required|file|max:51200|mimetypes:video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm,video/mpeg,video/3gpp,video/x-m4v',
             'message' => 'nullable|string|max:1000',
         ]);
 

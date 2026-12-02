@@ -38,6 +38,7 @@ class AiChatController extends Controller
 
         $lastError = null;
         $replyText = null;
+        $providerFailed = false;
 
         foreach ($this->candidateLlmUrls() as $llmUrl) {
             try {
@@ -46,6 +47,7 @@ class AiChatController extends Controller
                     ->connectTimeout(5)
                     ->timeout(12)
                     ->post($llmUrl, $payload);
+                $providerFailed = ! $response->successful();
 
                 $raw = $response->body();
                 $body = null;
@@ -69,8 +71,10 @@ class AiChatController extends Controller
                     if (is_array($body) && isset($body['error']) && is_array($body['error'])) {
                         $errorMessage = $body['error']['message'] ?? 'LLM provider rejected the request.';
                         $replyText = 'LLM provider error: ' . $errorMessage;
+                        $providerFailed = true;
                     } elseif (is_array($body) && isset($body['error']) && is_string($body['error'])) {
                         $replyText = 'LLM provider error: ' . $body['error'];
+                        $providerFailed = true;
                     } elseif ($response->successful()) {
                         // Return sanitized raw text as a fallback instead of json_encode which may fail on invalid UTF-8
                         $sanitized = mb_convert_encoding($raw, 'UTF-8', 'UTF-8');
@@ -80,18 +84,27 @@ class AiChatController extends Controller
                     }
                 }
 
+                if (is_array($body) && isset($body['error'])) {
+                    $providerFailed = true;
+                }
+
+                if ($response->successful() && (! is_array($body) || ! isset($body['error']))) {
+                    $providerFailed = false;
+                }
+
                 break;
             } catch (\Throwable $e) {
                 $lastError = $e;
+                $providerFailed = true;
                 continue;
             }
         }
 
         if ($replyText === null) {
-            $detail = $lastError ? $lastError->getMessage() : 'Unknown error';
+            $providerFailed = true;
             \Log::warning('LLM request failed', [
-                'error' => $detail,
-                'url_candidates' => $this->candidateLlmUrls(),
+                'exception' => $lastError ? get_class($lastError) : null,
+                'candidate_count' => count($this->candidateLlmUrls()),
             ]);
 
             // Last-resort: try native PHP HTTP (file_get_contents) against the first candidate URL.
@@ -109,7 +122,7 @@ class AiChatController extends Controller
                     $opts = [
                         'http' => [
                             'method'  => 'POST',
-                            'header'  => "Content-Type: application/json\r\nAccept: application/json\r\n",
+                            'header'  => "Content-Type: application/json\r\nAccept: application/json\r\n" . ($llmKey !== '' ? "Authorization: Bearer {$llmKey}\r\n" : ''),
                             'content' => json_encode($fallbackPayload),
                             'timeout' => 10,
                         ],
@@ -120,23 +133,22 @@ class AiChatController extends Controller
                     if ($raw !== false) {
                         $bodyFallback = json_decode($raw, true);
                         $parsed = $this->extractReplyText($bodyFallback);
-                        if ($parsed !== null) {
+                        if ($parsed !== null && (! is_array($bodyFallback) || ! isset($bodyFallback['error']))) {
                             $replyText = $parsed;
+                            $providerFailed = false;
                         } else {
-                            \Log::warning('LLM fallback returned unparseable body', ['url' => $firstUrl, 'raw' => substr($raw, 0, 2000)]);
+                            \Log::warning('LLM fallback returned an unusable response');
                         }
                     } else {
-                        \Log::warning('LLM fallback file_get_contents failed', ['url' => $firstUrl]);
+                        \Log::warning('LLM fallback request failed');
                     }
                 } catch (\Throwable $e) {
-                    \Log::warning('LLM fallback exception', ['error' => $e->getMessage()]);
+                    \Log::warning('LLM fallback exception', ['exception' => get_class($e)]);
                 }
             }
 
             if ($replyText === null) {
-                // Include a short reason to help local debugging without dumping stack traces
-                $short = is_string($detail) ? substr($detail, 0, 200) : 'Unknown error';
-                $replyText = 'LLM server is not available right now. Reason: ' . $short . '. Please start the local model server or set the correct LLM_API_URL in .env.';
+                $replyText = 'บริการ AI ไม่พร้อมใช้งานในขณะนี้ กรุณาลองอีกครั้งภายหลัง';
             }
         }
 
@@ -147,11 +159,11 @@ class AiChatController extends Controller
         ]);
 
         return response()->json([
-            'status' => 'ok',
+            'status' => $providerFailed ? 'error' : 'ok',
             'reply' => $replyText,
             'user_message_id' => $userMessage->id,
             'assistant_message_id' => $assistant->id,
-        ]);
+        ], $providerFailed ? 502 : 200);
     }
 
     protected function candidateLlmUrls(): array

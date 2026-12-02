@@ -16,6 +16,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->isProduction()) {
+            throw new \LogicException('Sample accounts must not be seeded in production.');
+        }
+
         // User::factory(10)->create();
 
         $defaultPassword = env('APP_DEFAULT_PASSWORD', 'password123');

@@ -4,6 +4,20 @@
 .env
 .env.*
 !.env.example
+# Local QA captures may contain session cookies, CSRF tokens, or response headers.
+authtest-cookie*.txt
+cookie*.txt
+dev-*-cookie.txt
+headers_*.txt
+login*_headers.txt
+localtest-cookie.txt
+publictest-cookie.txt
+public-auth-flow.txt
+dashboard*.html
+login*.html
+repair[0-9]*.html
+tech_repair*.html
+tmp_*.html
 node_modules
 vendor
 storage/app/public
