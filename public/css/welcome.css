@@ -143,7 +143,7 @@
 }
 
 .bg-slideshow .slide:nth-child(1) {
-    background-image: url('/images/welcome/slide-1.png');
+    background-image: url('/images/welcome/slide-1.jpg');
     animation-delay: 0s;
 }
 .bg-slideshow .slide:nth-child(2) {
@@ -155,7 +155,7 @@
     animation-delay: 10s;
 }
 .bg-slideshow .slide:nth-child(4) {
-    background-image: url('/images/welcome/slide-4.png');
+    background-image: url('/images/welcome/slide-4.jpg');
     animation-delay: 15s;
 }
 
@@ -170,4 +170,23 @@
         animation: none;
         opacity: 1 !important;
     }
+}
+
+.welcome-shell {
+    width: min(560px, calc(100% - 32px));
+    max-width: 100%;
+    min-width: 0;
+}
+
+.welcome-hero {
+    width: 100%;
+    min-width: 0;
+}
+
+.welcome-tagline {
+    overflow-wrap: anywhere;
+}
+
+.welcome-pills {
+    flex-wrap: wrap;
 }

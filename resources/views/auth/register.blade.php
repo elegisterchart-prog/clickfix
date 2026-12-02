@@ -3,7 +3,7 @@
 @section('content')
 <div class="auth-shell">
     <div class="auth-card">
-        <div class="eyebrow">Create account</div>
+        <div class="eyebrow">สร้างบัญชี</div>
         <h1>ลงทะเบียน</h1>
         <p class="auth-subtitle">เริ่มต้นใช้งาน ClickFix ได้ทันที พร้อมระบบแจ้งซ่อม จัดสเป็ค และดูประกันแบบครบวงจร</p>
 

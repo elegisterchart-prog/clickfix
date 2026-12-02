@@ -3,50 +3,58 @@
 @section('content')
 <meta name="csrf-token" content="{{ csrf_token() }}">
 
-<div class="container" style="max-width:900px; margin: 2rem auto;">
-    <h2>Chat with Assistant</h2>
+<main class="ai-chat" aria-labelledby="ai-chat-title">
+    <header class="ai-chat-header">
+        <h1 id="ai-chat-title">ผู้ช่วย ClickFix</h1>
+        <p>พิมพ์คำถามหรือรายละเอียดที่ต้องการความช่วยเหลือ</p>
+    </header>
 
-    <div id="chat-box" style="border:1px solid #ddd; padding:1rem; height:400px; overflow:auto; background:#fff;">
-        {{-- messages will be appended here --}}
+    <div id="chat-box" class="ai-chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="ประวัติการสนทนา">
+        <p class="chat-status">เริ่มสนทนาได้เลย</p>
     </div>
 
-    <form id="chat-form" style="margin-top:1rem; display:flex; gap:8px;">
+    <form id="chat-form" class="chat-form">
         @csrf
-        <input id="message-input" name="message" placeholder="Type your message" style="flex:1; padding:8px;" />
-        <button type="submit" class="btn btn-primary">Send</button>
+        <label class="sr-only" for="message-input">ข้อความของคุณ</label>
+        <textarea id="message-input" name="message" rows="2" maxlength="5000" required placeholder="พิมพ์ข้อความที่นี่..."></textarea>
+        <button id="chat-submit" type="submit" class="button-primary">ส่งข้อความ</button>
+        <p id="chat-status" class="chat-status" aria-live="polite"></p>
     </form>
-</div>
+</main>
 
 <script>
 (function(){
     const chatBox = document.getElementById('chat-box');
     const form = document.getElementById('chat-form');
     const input = document.getElementById('message-input');
+    const submitButton = document.getElementById('chat-submit');
+    const status = document.getElementById('chat-status');
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
     function appendMessage(role, text){
         const el = document.createElement('div');
-        el.style.marginBottom = '0.75rem';
-        el.innerHTML = '<strong>'+role+':</strong> <div style="white-space:pre-wrap;">'+escapeHtml(String(text))+'</div>';
+        const label = document.createElement('strong');
+        const content = document.createElement('div');
+        const isUser = role === 'user';
+
+        el.className = 'chat-message ' + (isUser ? 'chat-message-user' : 'chat-message-assistant');
+        label.className = 'chat-message-label';
+        label.textContent = isUser ? 'คุณ' : 'ผู้ช่วย';
+        content.className = 'chat-message-content';
+        content.textContent = String(text);
+        el.append(label, content);
         chatBox.appendChild(el);
         chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function escapeHtml(unsafe) {
-        return unsafe
-             .replace(/&/g, "&amp;")
-             .replace(/</g, "&lt;")
-             .replace(/>/g, "&gt;")
-             .replace(/\"/g, "&quot;")
-             .replace(/'/g, "&#039;");
     }
 
     form.addEventListener('submit', function(e){
         e.preventDefault();
         const msg = input.value.trim();
         if (!msg) return;
-        appendMessage('You', msg);
+        appendMessage('user', msg);
         input.value = '';
+        submitButton.disabled = true;
+        status.textContent = 'กำลังรอคำตอบ...';
 
         fetch("/ai/chat/message", {
             method: 'POST',
@@ -66,12 +74,16 @@
             return JSON.parse(text);
         }).then(data => {
             if (data && data.reply) {
-                appendMessage('Assistant', data.reply);
+                appendMessage('assistant', data.reply);
             } else {
-                appendMessage('Assistant','(No reply)');
+                appendMessage('assistant', 'ยังไม่มีคำตอบจากระบบ');
             }
         }).catch(err=>{
-            appendMessage('Assistant','(Error: '+err.message+')');
+            appendMessage('assistant', 'ส่งข้อความไม่สำเร็จ: ' + err.message);
+        }).finally(() => {
+            submitButton.disabled = false;
+            status.textContent = '';
+            input.focus();
         });
     });
 })();

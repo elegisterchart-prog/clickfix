@@ -18,10 +18,10 @@
 
         <div class="welcome-actions">
             @guest
-                <a href="{{ route('login') }}" class="btn btn-primary">Login</a>
-                <a href="{{ route('register') }}" class="btn btn-secondary">Sign in</a>
+                <a href="{{ route('login') }}" class="btn btn-primary">เข้าสู่ระบบ</a>
+                <a href="{{ route('register') }}" class="btn btn-secondary">สร้างบัญชี</a>
             @else
-                <a href="{{ route('dashboard') }}" class="btn btn-primary">Go to dashboard</a>
+                <a href="{{ route('dashboard') }}" class="btn btn-primary">ไปยังหน้าหลัก</a>
             @endguest
         </div>
 

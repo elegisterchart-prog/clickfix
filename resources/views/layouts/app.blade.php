@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f4f7fb">
     <title>{{ config('app.name', 'ClickFix') }}</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css" integrity="sha512-NhSC1Y_aV+HcM0sT7Hc39a3C4nFqYap44zK1/C3mLlTZHp8g84iBqg7c6xQHGVZrQ3Lrc1phc2x3UqSf8z9Ppg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <style>
         :root {
             --bg: #eaf4fb;
@@ -160,11 +160,12 @@
             .nav-cta, .button-secondary, .button-primary { padding-left: 14px; padding-right: 14px; }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/design-system.css') }}">
 </head>
 <body>
     <div class="bg-static" aria-hidden="true"></div>
 
-    <div class="page-wrapper">
+    <div class="page-wrapper @if(request()->routeIs('welcome')) welcome-page-wrapper @endif">
         @if(request()->routeIs('welcome'))
             <header style="display:none;">
                 <a href="{{ route('home') }}" class="brand">ClickFix</a>

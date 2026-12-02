@@ -3,7 +3,7 @@
 @section('content')
 <div class="auth-shell">
     <div class="auth-card">
-        <div class="eyebrow">Welcome back</div>
+        <div class="eyebrow">ยินดีต้อนรับกลับ</div>
         <h1>เข้าสู่ระบบ</h1>
         <p class="auth-subtitle">เข้าถึงระบบบริการซ่อม จัดสเป็คคอมพิวเตอร์ และติดตามประกันของคุณ</p>
 
