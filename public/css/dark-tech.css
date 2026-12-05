@@ -985,6 +985,7 @@ body .page-wrapper .pagination-wrap {
 :where(button, .button-primary, .button-secondary, .button-danger, .btn, .nav-cta, .dropdown-toggle) {
     position: relative;
     isolation: isolate;
+    overflow: hidden;
     transition:
         color 220ms ease,
         background-color 220ms ease,
@@ -1007,6 +1008,7 @@ body .page-wrapper .pagination-wrap {
 
 @media (hover: hover) and (pointer: fine) {
     body :is(button, .button-primary, .button-secondary, .button-danger, .btn, .nav-cta, .dropdown-toggle):not(:disabled):not([aria-disabled="true"]):hover {
+        z-index: 1;
         transform: translateY(-2px) scale(1.025);
     }
 
@@ -1034,6 +1036,7 @@ body :is(button, .button-primary, .button-secondary, .button-danger, .btn, .nav-
 }
 
 body :is(button, .button-primary, .button-secondary, .button-danger, .btn, .nav-cta, .dropdown-toggle):focus-visible {
+    z-index: 1;
     box-shadow: var(--focus-ring), 0 0 24px rgb(99 216 255 / 18%);
 }
 
