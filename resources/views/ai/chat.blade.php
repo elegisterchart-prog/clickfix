@@ -1,8 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-<meta name="csrf-token" content="{{ csrf_token() }}">
-
 <main class="ai-chat" aria-labelledby="ai-chat-title">
     <header class="ai-chat-header">
         <h1 id="ai-chat-title">ผู้ช่วย ClickFix</h1>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#070b12">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'ClickFix') }}</title>
     <style>
         :root {
@@ -167,65 +168,101 @@
     <div class="bg-static" aria-hidden="true"></div>
 
     <div class="page-wrapper @if(request()->routeIs('welcome')) welcome-page-wrapper @endif">
-        @if(request()->routeIs('welcome'))
-            <header style="display:none;">
-                <a href="{{ route('home') }}" class="brand">ClickFix</a>
-                <nav>
-                    <a href="{{ route('home') }}" class="nav-cta active">หน้าแรก</a>
-                    <a href="{{ route('login') }}" class="nav-cta">เข้าสู่ระบบ</a>
-                    <a href="{{ route('register') }}" class="button-secondary">ลงทะเบียน</a>
-                </nav>
-            </header>
-        @else
-            @guest
-                <header>
-                    <a href="{{ route('home') }}" class="brand">ClickFix</a>
-                    <nav>
-                        <a href="{{ route('home') }}" class="nav-cta active">หน้าแรก</a>
-                        <a href="{{ route('login') }}" class="nav-cta">เข้าสู่ระบบ</a>
-                        <a href="{{ route('register') }}" class="button-secondary">ลงทะเบียน</a>
-                    </nav>
-                </header>
-            @else
-                <header>
-                    <a href="{{ route('home') }}" class="brand">ClickFix</a>
-                    <nav>
-                        <a href="{{ route('home') }}" class="nav-cta active">หน้าแรก</a>
-                        @if(auth()->user()->role !== 'admin')
-                            <a href="{{ route('repairs.index') }}">ประวัติการแจ้งซ่อม</a>
-                        @endif
-                        <a href="{{ route('ai.chat') }}" class="nav-cta">ultron</a>
-                        <div class="nav-item dropdown">
-                            <a href="{{ route('dashboard') }}" class="dropdown-toggle">สินค้า</a>
-                            <div class="dropdown-menu">
-                                <a href="{{ route('products.category', ['section' => 'prebuilt']) }}" class="dropdown-item">คอมเซ็ต</a>
-                                <a href="{{ route('products.category', ['section' => 'cpu']) }}" class="dropdown-item">CPU</a>
-                                <a href="{{ route('products.category', ['section' => 'motherboard']) }}" class="dropdown-item">Motherboard</a>
-                                <a href="{{ route('products.category', ['section' => 'gpu']) }}" class="dropdown-item">GPU</a>
-                                <a href="{{ route('products.category', ['section' => 'ram']) }}" class="dropdown-item">RAM</a>
-                                <a href="{{ route('products.category', ['section' => 'storage']) }}" class="dropdown-item">Storage</a>
-                                <a href="{{ route('products.category', ['section' => 'psu']) }}" class="dropdown-item">PSU</a>
-                            </div>
-                        </div>
-                        <a href="{{ route('cart') }}">ตะกร้า ({{ count(session('cart.items', [])) }})</a>
+        @unless(request()->routeIs('welcome'))
+            <header class="site-header">
+                <a href="{{ route('home') }}" class="brand" aria-label="ClickFix หน้าแรก">
+                    <span class="brand-copy">ClickFix<small>COMPUTER CARE</small></span>
+                </a>
+
+                <nav class="site-nav" aria-label="เมนูหลัก">
+                    <a href="{{ route('home') }}" class="nav-cta">หน้าแรก</a>
+                    @guest
+                        <a href="{{ route('home') }}#services">บริการ</a>
+                        <a href="{{ route('home') }}#featured-products">สินค้าแนะนำ</a>
+                    @else
                         @if(auth()->user()->role === 'admin')
-                            <a href="{{ route('admin.dashboard') }}" class="nav-cta">แผงผู้ดูแล</a>
-                            <a href="{{ route('admin.orders.index') }}" class="nav-cta">คำสั่งซื้อ</a>
+                            <a href="{{ route('admin.dashboard') }}" class="nav-cta">ภาพรวม</a>
+                            <a href="{{ route('admin.products') }}">จัดการสินค้า</a>
+                            <a href="{{ route('admin.orders.index') }}">คำสั่งซื้อ</a>
+                            <a href="{{ route('admin.users') }}">สมาชิก</a>
+                        @elseif(auth()->user()->role === 'technician')
+                            <a href="{{ route('technician.dashboard') }}" class="nav-cta">งานของฉัน</a>
+                        @else
+                            <a href="{{ route('dashboard') }}">เลือกซื้อสินค้า</a>
+                            <a href="{{ route('repairs.index') }}">ติดตามงานซ่อม</a>
+                            <a href="{{ route('warranty') }}">ประกันของฉัน</a>
+                            <a href="{{ route('cart') }}">ตะกร้า ({{ count(session('cart.items', [])) }})</a>
                         @endif
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="button-secondary">ออกจากระบบ</button>
-                        </form>
-                    </nav>
-                </header>
-            @endguest
-        @endif
+                    @endguest
+                    @auth
+                        <a href="{{ route('ai.chat') }}">ผู้ช่วย AI</a>
+                    @endauth
+                </nav>
+
+                <div class="site-header-actions">
+                    @guest
+                        <a href="{{ route('login') }}" class="button-secondary">เข้าสู่ระบบ</a>
+                        <a href="{{ route('register') }}" class="button-primary">สมัครสมาชิก</a>
+                    @else
+                        @if(auth()->user()->role === 'admin')
+                            <a href="{{ route('admin.dashboard') }}" class="button-primary">แผงควบคุม</a>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="button-secondary">ออกจากระบบ</button>
+                            </form>
+                        @elseif(auth()->user()->role === 'technician')
+                            <form method="POST" action="{{ route('technician.logout') }}">
+                                @csrf
+                                <button type="submit" class="button-secondary">ออกจากระบบ</button>
+                            </form>
+                        @else
+                            <a href="{{ route('repairs.create') }}" class="button-primary">แจ้งซ่อม</a>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="button-secondary">ออกจากระบบ</button>
+                            </form>
+                        @endif
+                    @endguest
+                </div>
+            </header>
+        @endunless
 
         @if (session('status'))
             <div class="alert">{{ session('status') }}</div>
         @endif
 
         @yield('content')
+
+        @unless(request()->routeIs('welcome'))
+            <footer class="site-footer">
+                <div class="footer-brand">
+                    <a href="{{ route('home') }}" class="brand">ClickFix</a>
+                    <p>เลือกสินค้า จัดสเป็ค และติดตามงานซ่อมได้ในที่เดียว</p>
+                </div>
+                <div class="footer-links">
+                    <span class="footer-heading">เมนูลัด</span>
+                    <a href="{{ route('home') }}">หน้าแรก</a>
+                    @guest
+                        <a href="{{ route('login') }}">เลือกซื้อสินค้า</a>
+                        <a href="{{ route('login') }}">แจ้งซ่อมและติดตามสถานะ</a>
+                    @else
+                        @if(auth()->user()->role === 'admin')
+                            <a href="{{ route('admin.dashboard') }}">แผงควบคุม</a>
+                            <a href="{{ route('admin.products') }}">จัดการสินค้า</a>
+                        @elseif(auth()->user()->role === 'technician')
+                            <a href="{{ route('technician.dashboard') }}">พื้นที่ช่าง</a>
+                        @else
+                            <a href="{{ route('dashboard') }}">เลือกซื้อสินค้า</a>
+                            <a href="{{ route('repairs.index') }}">งานซ่อมของฉัน</a>
+                        @endif
+                    @endguest
+                </div>
+                <div class="footer-note">
+                    <span>บริการคอมพิวเตอร์และงานซ่อม</span>
+                    <span>© {{ date('Y') }} ClickFix</span>
+                </div>
+            </footer>
+        @endunless
     </div>
 </body>
 </html>

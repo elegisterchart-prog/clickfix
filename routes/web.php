@@ -1,17 +1,24 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return redirect()->route('welcome');
+    return redirect()->route('home');
 });
 
 Route::get('/home', function () {
-    return view('home');
+    $featuredProducts = Product::query()
+        ->where('stock', '>', 0)
+        ->orderByDesc('id')
+        ->limit(4)
+        ->get();
+
+    return view('home', compact('featuredProducts'));
 })->name('home');
 
 Route::get('/welcome', function () {

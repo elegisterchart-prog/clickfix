@@ -1,446 +1,272 @@
 @extends('layouts.app')
 
 @section('content')
-<style>
-    .home-page {
-        padding: 18px 0 60px;
-    }
-
-    .home-hero {
-        display: grid;
-        grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
-        gap: 26px;
-        align-items: center;
-        padding: 22px 0 8px;
-    }
-
-    .hero-copy {
-        padding: 10px 0;
-    }
-
-    .eyebrow {
-        display: inline-flex;
-        align-items: center;
-        padding: 7px 12px;
-        border-radius: 999px;
-        background: rgba(37,99,235,0.08);
-        border: 1px solid rgba(37,99,235,0.12);
-        color: #1d4ed8;
-        font-size: 0.72rem;
-        font-weight: 800;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-    }
-
-    .hero-title {
-        margin: 18px 0 16px;
-        font-size: clamp(2.6rem, 4.5vw, 4.4rem);
-        line-height: 1.04;
-        letter-spacing: -0.06em;
-        color: #0f172a;
-    }
-
-    .hero-subtitle {
-        margin: 0;
-        max-width: 700px;
-        color: #475569;
-        line-height: 1.8;
-        font-size: 1.02rem;
-    }
-
-    .hero-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 26px;
-    }
-
-    .hero-actions .button-primary,
-    .hero-actions .button-secondary {
-        min-width: 180px;
-    }
-
-    .mini-summary {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 16px;
-        margin-top: 28px;
-    }
-
-    .mini-stat {
-        background: rgba(255,255,255,0.7);
-        border: 1px solid rgba(148,163,184,0.18);
-        border-radius: 20px;
-        padding: 18px 16px;
-        box-shadow: 0 16px 30px rgba(15, 23, 42, 0.04);
-    }
-
-    .mini-stat strong {
-        display: block;
-        font-size: 1.8rem;
-        letter-spacing: -0.05em;
-        color: #0f172a;
-        margin-bottom: 6px;
-    }
-
-    .mini-stat span {
-        color: #475569;
-        font-size: 0.88rem;
-    }
-
-    .hero-panel {
-        background: linear-gradient(180deg, #1d2a3a 0%, #243546 100%);
-        color: #edf8ff;
-        border: 1px solid rgba(125,211,252,0.15);
-        border-radius: 30px;
-        padding: 20px;
-        box-shadow: 0 28px 56px rgba(15, 23, 42, 0.12);
-    }
-
-    .panel-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 18px;
-    }
-
-    .panel-header strong {
-        font-size: 1.05rem;
-        letter-spacing: -0.04em;
-    }
-
-    .panel-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 6px 10px;
-        border-radius: 999px;
-        background: rgba(255,255,255,0.08);
-        color: #dbeafe;
-        font-size: 0.72rem;
-        font-weight: 700;
-    }
-
-    .feature-stack {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
-
-    .feature-box {
-        background: rgba(255,255,255,0.04);
-        border: 1px solid rgba(255,255,255,0.06);
-        border-radius: 18px;
-        padding: 14px 12px;
-        min-height: 120px;
-    }
-
-    .feature-box .num {
-        display: inline-grid;
-        place-items: center;
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        background: rgba(125,211,252,0.12);
-        border: 1px solid rgba(125,211,252,0.2);
-        color: #edf9ff;
-        font-size: 0.8rem;
-        font-weight: 800;
-    }
-
-    .feature-box h3 {
-        margin: 10px 0 6px;
-        font-size: 1.05rem;
-        color: #f8fbff;
-    }
-
-    .feature-box p {
-        margin: 0;
-        color: rgba(191,219,254,0.8);
-        font-size: 0.86rem;
-        line-height: 1.6;
-    }
-
-    .home-section {
-        margin-top: 42px;
-    }
-
-    .ai-home-shell {
-        background: rgba(255,255,255,0.82);
-        border: 1px solid rgba(148,163,184,0.18);
-        border-radius: 28px;
-        padding: 24px;
-        box-shadow: 0 24px 42px rgba(15, 23, 42, 0.05);
-    }
-
-    .ai-home-header {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        align-items: center;
-        flex-wrap: wrap;
-        margin-bottom: 18px;
-    }
-
-    .ai-home-header h2 {
-        margin: 0;
-        font-size: clamp(1.8rem, 2vw, 2.4rem);
-        letter-spacing: -0.05em;
-        color: #0f172a;
-    }
-
-    .ai-status-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 12px;
-        border-radius: 999px;
-        background: rgba(37,99,235,0.06);
-        border: 1px solid rgba(37,99,235,0.12);
-        color: #1d4ed8;
-        font-size: 0.82rem;
-        font-weight: 700;
-    }
-
-    .ai-home-chat {
-        border: 1px solid rgba(148,163,184,0.25);
-        border-radius: 20px;
-        background: rgba(248,250,252,0.92);
-        padding: 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        min-height: 260px;
-        max-height: 380px;
-        overflow-y: auto;
-    }
-
-    .ai-bubble {
-        max-width: 85%;
-        padding: 12px 14px;
-        border-radius: 14px;
-        line-height: 1.6;
-        white-space: pre-wrap;
-        word-break: break-word;
-    }
-
-    .ai-bubble.user {
-        margin-left: auto;
-        background: linear-gradient(135deg, #1d4ed8, #3b82f6);
-        color: white;
-    }
-
-    .ai-bubble.assistant {
-        background: white;
-        border: 1px solid rgba(148,163,184,0.18);
-        color: #0f172a;
-    }
-
-    .ai-home-form {
-        display: flex;
-        gap: 10px;
-        margin-top: 16px;
-        flex-wrap: wrap;
-    }
-
-    .ai-home-input {
-        flex: 1;
-        min-width: 220px;
-        border: 1px solid rgba(148,163,184,0.35);
-        border-radius: 14px;
-        background: #fff;
-        padding: 14px 16px;
-        font-size: 1rem;
-    }
-
-    .section-head {
-        display: flex;
-        justify-content: space-between;
-        gap: 16px;
-        align-items: end;
-        flex-wrap: wrap;
-        margin-bottom: 20px;
-    }
-
-    .section-head h2 {
-        margin: 0;
-        font-size: clamp(2rem, 2.3vw, 2.8rem);
-        letter-spacing: -0.05em;
-        color: #0f172a;
-    }
-
-    .section-head p {
-        margin: 6px 0 0;
-        color: #475569;
-    }
-
-    .category-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 18px;
-    }
-
-    .category-card {
-        background: rgba(255,255,255,0.74);
-        border: 1px solid rgba(148,163,184,0.18);
-        border-radius: 24px;
-        padding: 22px 20px;
-        box-shadow: 0 18px 32px rgba(15, 23, 42, 0.04);
-    }
-
-    .category-card h3 {
-        margin: 0 0 10px;
-        color: #0f172a;
-        font-size: 1.15rem;
-    }
-
-    .category-card p {
-        margin: 0 0 16px;
-        color: #475569;
-        line-height: 1.7;
-        min-height: 62px;
-    }
-
-    @media (max-width: 900px) {
-        .home-hero {
-            grid-template-columns: 1fr;
-        }
-
-        .mini-summary {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
-
-<div class="home-page">
-    <div class="home-hero">
-        <div class="hero-copy">
-            <div class="eyebrow">ClickFix</div>
-            <h1 class="hero-title">ระบบซ่อมคอมพิวเตอร์และร้านอุปกรณ์ที่ใช้งานง่าย</h1>
-            <p class="hero-subtitle">
-                ซ่อมด่วน จัดสเป็คคอมพิวเตอร์ให้ตรงความต้องการ จำหน่ายชิ้นส่วนครบวงจร และให้บริการหลังการขายที่กระชับและมืออาชีพ
+<main class="home-page storefront">
+    <section class="store-hero" aria-labelledby="store-hero-title">
+        <div class="store-hero-copy">
+            <p class="eyebrow">ClickFix · Computer care</p>
+            <h1 id="store-hero-title" class="hero-title">ทุกเรื่องคอมพิวเตอร์<br>เริ่มได้ที่ ClickFix</h1>
+            <p class="store-hero-description">
+                เลือกชิ้นส่วน จัดสเป็ค และส่งซ่อมในระบบเดียว พร้อมติดตามความคืบหน้าและดูไฟล์อัปเดตจากช่างได้
             </p>
 
             <div class="hero-actions">
-                <a href="{{ route('dashboard') }}" class="button-primary">ดูสินค้า</a>
-                <a href="{{ route('repair.request') }}" class="button-secondary">แจ้งซ่อม</a>
+                @guest
+                    <a href="{{ route('register') }}" class="button-primary">เริ่มต้นใช้งาน</a>
+                    <a href="{{ route('login') }}" class="button-secondary">เข้าสู่ระบบ</a>
+                @else
+                    @if(auth()->user()->role === 'admin')
+                        <a href="{{ route('admin.dashboard') }}" class="button-primary">ไปแผงควบคุม</a>
+                    @elseif(auth()->user()->role === 'technician')
+                        <a href="{{ route('technician.dashboard') }}" class="button-primary">ดูงานที่ได้รับ</a>
+                    @else
+                        <a href="{{ route('dashboard') }}" class="button-primary">เลือกซื้อสินค้า</a>
+                        <a href="{{ route('repairs.create') }}" class="button-secondary">แจ้งซ่อม</a>
+                    @endif
+                @endguest
             </div>
 
-            <div class="mini-summary">
-                <div class="mini-stat">
-                    <strong>24/7</strong>
-                    <span>แจ้งซ่อมออนไลน์</span>
-                </div>
-                <div class="mini-stat">
-                    <strong>120+</strong>
-                    <span>รุ่นอุปกรณ์พร้อมจำหน่าย</span>
-                </div>
-                <div class="mini-stat">
-                    <strong>1-3 วัน</strong>
-                    <span>รับประกันการซ่อม</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="hero-panel">
-            <div class="panel-header">
-                <strong>ประโยชน์ของระบบ</strong>
-                <span class="panel-badge">New</span>
-            </div>
-
-            <div class="feature-stack">
-                <div class="feature-box">
-                    <span class="num">1</span>
-                    <h3>เลือกสินค้า</h3>
-                    <p>ค้นหาชิ้นส่วนและคอมพิวเตอร์ได้จากหมวดที่จัดไว้แบบชัดเจน</p>
-                </div>
-                <div class="feature-box">
-                    <span class="num">2</span>
-                    <h3>จัดสเป็ค</h3>
-                    <p>รวมชิ้นส่วนให้ตรงงานและงบประมาณแบบทีละส่วน</p>
-                </div>
-                <div class="feature-box">
-                    <span class="num">3</span>
-                    <h3>แจ้งซ่อม</h3>
-                    <p>ติดตามการซ่อมและประวัติการใช้บริการได้จากระบบเดียว</p>
-                </div>
-                <div class="feature-box">
-                    <span class="num">4</span>
-                    <h3>ประกันชัดเจน</h3>
-                    <p>มีข้อมูลการซื้อและประกันที่ใช้งานง่ายและติดตามได้</p>
-                </div>
+            <div class="hero-highlights" aria-label="บริการหลัก">
+                <span><i aria-hidden="true">01</i>เลือกสินค้าและดูสต็อก</span>
+                <span><i aria-hidden="true">02</i>จัดสเป็คคอมพิวเตอร์</span>
+                <span><i aria-hidden="true">03</i>ติดตามงานซ่อม</span>
             </div>
         </div>
-    </div>
 
-    <div class="home-section">
+        <div class="hero-panel showcase-panel" aria-hidden="true">
+            <div class="showcase-header">
+                <span class="showcase-brand"><span class="showcase-brand-mark">C</span> CLICKFIX SYSTEM</span>
+                <span class="panel-badge">BUILD · REPAIR</span>
+            </div>
+
+            <div class="showcase-stage" aria-hidden="true">
+                <div class="showcase-orbit showcase-orbit-one"></div>
+                <div class="showcase-orbit showcase-orbit-two"></div>
+                <div class="showcase-device">
+                    <div class="device-topbar"><i></i><i></i><i></i><span>MY WORKSPACE</span></div>
+                    <div class="device-body">
+                        <div class="device-sidebar">
+                            <span class="sidebar-dot active"></span>
+                            <span class="sidebar-dot"></span>
+                            <span class="sidebar-dot"></span>
+                            <span class="sidebar-dot"></span>
+                        </div>
+                        <div class="device-content">
+                            <div class="device-kicker">SERVICE OVERVIEW</div>
+                            <div class="device-title-line"></div>
+                            <div class="device-title-line short"></div>
+                            <div class="device-progress">
+                                <span></span><span></span><span></span><span></span>
+                            </div>
+                            <div class="device-info-row">
+                                <div><small>PRODUCTS</small><strong>READY</strong></div>
+                                <div><small>REPAIR</small><strong>TRACKED</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="showcase-float showcase-float-top"><span class="float-pulse"></span> เช็กสถานะได้</div>
+                <div class="showcase-float showcase-float-bottom"><span>PC</span> จัดสเป็คตามการใช้งาน</div>
+            </div>
+
+            <div class="showcase-footer">
+                <span>SHOP COMPONENTS</span>
+                <span class="showcase-footer-line"></span>
+                <span>FOLLOW REPAIRS</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="service-benefits" id="services" aria-labelledby="services-title">
+        <div class="section-heading-row">
+            <div>
+                <span class="section-kicker">WHAT YOU CAN DO</span>
+                <h2 id="services-title">ครบทุกขั้นตอนในที่เดียว</h2>
+            </div>
+            <p>เครื่องมือที่ช่วยให้การเลือกซื้อและดูแลงานซ่อมเป็นเรื่องง่ายขึ้น</p>
+        </div>
+
+        <div class="benefit-grid">
+            <article class="benefit-card">
+                <span class="benefit-index">01</span>
+                <span class="benefit-icon" aria-hidden="true">01</span>
+                <h3>เลือกซื้อชิ้นส่วน</h3>
+                <p>เลือกตามหมวด ดูราคาและจำนวนสินค้าคงเหลือก่อนตัดสินใจ</p>
+                <a href="{{ auth()->check() ? route('dashboard') : route('login') }}">สำรวจสินค้า <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="benefit-card">
+                <span class="benefit-index">02</span>
+                <span class="benefit-icon" aria-hidden="true">02</span>
+                <h3>จัดสเป็คทีละส่วน</h3>
+                <p>ประกอบรายการอุปกรณ์ให้เหมาะกับความต้องการและงบประมาณ</p>
+                <a href="{{ auth()->check() ? route('specs') : route('login') }}">เริ่มจัดสเป็ค <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="benefit-card">
+                <span class="benefit-index">03</span>
+                <span class="benefit-icon" aria-hidden="true">03</span>
+                <h3>ติดตามงานซ่อม</h3>
+                <p>ส่งรายละเอียดและไฟล์ประกอบ แล้วติดตามสถานะการซ่อมได้จากบัญชี</p>
+                <a href="{{ auth()->check() ? route('repairs.index') : route('login') }}">ดูงานซ่อม <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="benefit-card">
+                <span class="benefit-index">04</span>
+                <span class="benefit-icon" aria-hidden="true">04</span>
+                <h3>ดูอัปเดตจากช่าง</h3>
+                <p>เปิดดูภาพหรือคลิปที่ช่างส่งให้จากหน้ารายละเอียดงาน โดยไม่ต้องดาวน์โหลด</p>
+                <a href="{{ auth()->check() ? route('repairs.index') : route('login') }}">ติดตามบริการ <span aria-hidden="true">↗</span></a>
+            </article>
+        </div>
+    </section>
+
+    <section class="featured-products" id="featured-products" aria-labelledby="featured-products-title">
+        <div class="section-heading-row">
+            <div>
+                <span class="section-kicker">IN THE STORE</span>
+                <h2 id="featured-products-title">สินค้าพร้อมเลือก</h2>
+            </div>
+            <a class="text-link" href="{{ auth()->check() ? route('dashboard') : route('login') }}">ดูหมวดหมู่ทั้งหมด <span aria-hidden="true">↗</span></a>
+        </div>
+
+        @if($featuredProducts->isNotEmpty())
+            <div class="featured-product-grid">
+                @foreach($featuredProducts as $product)
+                    @php
+                        $categoryLabel = \App\Models\Product::categories()[$product->category] ?? strtoupper($product->category);
+                        $productUrl = auth()->check()
+                            ? route('products.item', ['id' => $product->id])
+                            : route('login');
+                    @endphp
+                    <article class="store-product-card">
+                        <a class="product-art product-art-{{ $product->category }}" href="{{ $productUrl }}" aria-label="ดูรายละเอียด {{ $product->name }}">
+                            <span class="product-art-label">{{ strtoupper(substr($product->category, 0, 3)) }}</span>
+                            <span class="product-art-orbit"></span>
+                            <span class="product-art-baseline"></span>
+                            <span class="product-art-caption">CLICKFIX COMPONENTS</span>
+                        </a>
+                        <div class="store-product-info">
+                            <span class="product-category-label">{{ $categoryLabel }}</span>
+                            <h3><a href="{{ $productUrl }}">{{ $product->name }}</a></h3>
+                            @if($product->details)
+                                <p>{{ \Illuminate\Support\Str::limit($product->details, 92) }}</p>
+                            @else
+                                <p>ดูข้อมูลสินค้าและรายละเอียดเพิ่มเติม</p>
+                            @endif
+                            <div class="product-card-bottom">
+                                <div>
+                                    <strong>{{ number_format($product->price, 2) }} <small>บาท</small></strong>
+                                    <span class="product-stock">{{ $product->stock }} ชิ้นในสต็อก</span>
+                                </div>
+                                @auth
+                                    <form method="POST" action="{{ route('cart.add.product') }}">
+                                        @csrf
+                                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                        <button type="submit" class="product-add-button" aria-label="เพิ่ม {{ $product->name }} ลงตะกร้า">+</button>
+                                    </form>
+                                @else
+                                    <a class="product-add-button" href="{{ route('login') }}" aria-label="เข้าสู่ระบบเพื่อเลือก {{ $product->name }}">+</a>
+                                @endauth
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @else
+            <div class="store-empty-state">
+                <span class="empty-state-mark" aria-hidden="true">CF</span>
+                <div>
+                    <h3>ยังไม่มีสินค้าในสต็อก</h3>
+                    <p>เมื่อมีสินค้าในระบบ จะแสดงรายการให้เลือกที่ส่วนนี้</p>
+                </div>
+                @auth
+                    <a href="{{ route('dashboard') }}" class="button-secondary">ดูหมวดหมู่สินค้า</a>
+                @else
+                    <a href="{{ route('login') }}" class="button-secondary">เข้าสู่ระบบ</a>
+                @endauth
+            </div>
+        @endif
+    </section>
+
+    <section class="repair-showcase" id="repair-service" aria-labelledby="repair-showcase-title">
+        <div class="repair-showcase-copy">
+            <span class="section-kicker">REPAIR, MADE CLEAR</span>
+            <h2 id="repair-showcase-title">รู้ความคืบหน้า<br>ทุกช่วงของงานซ่อม</h2>
+            <p>ส่งรายละเอียดและไฟล์ประกอบ รับใบเสนอราคา แล้วเปิดดูสถานะกับอัปเดตจากช่างได้ในหน้ารายการซ่อมของคุณ</p>
+            <a href="{{ auth()->check() ? route('repairs.create') : route('login') }}" class="button-primary">เริ่มแจ้งซ่อม</a>
+        </div>
+
+        <ol class="repair-steps">
+            <li>
+                <span class="repair-step-number">01</span>
+                <div><strong>ส่งคำขอ</strong><small>ระบุอุปกรณ์และอาการ พร้อมแนบรูปได้</small></div>
+                <span class="repair-step-state">เริ่มต้น</span>
+            </li>
+            <li>
+                <span class="repair-step-number">02</span>
+                <div><strong>ตรวจสอบและเสนอราคา</strong><small>ตรวจรายละเอียดและยืนยันก่อนเริ่มงาน</small></div>
+                <span class="repair-step-state">ตรวจสอบ</span>
+            </li>
+            <li>
+                <span class="repair-step-number">03</span>
+                <div><strong>ติดตามการซ่อม</strong><small>ดูสถานะและไฟล์ภาพ/คลิปจากช่าง</small></div>
+                <span class="repair-step-state">ติดตามได้</span>
+            </li>
+        </ol>
+    </section>
+
+    <section class="home-ai-section" id="assistant" aria-labelledby="assistant-title">
         <div class="ai-home-shell">
             <div class="ai-home-header">
-                <h2>ultron</h2>
-                <div class="ai-status-pill">พร้อมช่วยเลือกชิ้นส่วน</div>
+                <div>
+                    <span class="section-kicker">NEED A HAND?</span>
+                    <h2 id="assistant-title">ถามผู้ช่วย ClickFix</h2>
+                </div>
+                <div class="ai-status-pill"><span class="ai-status-dot"></span>ผู้ช่วยสินค้าและงานซ่อม</div>
             </div>
 
-            <div id="home-ai-chat" class="ai-home-chat" aria-live="polite" aria-busy="false">
-                <div class="ai-bubble assistant">สวัสดี! ผมช่วยแนะนำชิ้นส่วน คอมพิวเตอร์ และคำถามเรื่องซ่อมได้เลย</div>
-            </div>
-            <p id="home-ai-status" class="sr-only" role="status" aria-live="polite"></p>
+            @auth
+                <div id="home-ai-chat" class="ai-home-chat" aria-live="polite" aria-busy="false">
+                    <div class="ai-bubble assistant">สวัสดี! ถามเกี่ยวกับชิ้นส่วนคอมพิวเตอร์ การจัดสเป็ค หรือการแจ้งซ่อมได้เลย</div>
+                </div>
+                <p id="home-ai-status" class="sr-only" role="status" aria-live="polite"></p>
 
-            <form id="home-ai-form" class="ai-home-form">
-                @csrf
-                <input id="home-ai-input" class="ai-home-input" type="text" placeholder="ถามเรื่องคอม / ชิ้นส่วน / ซ่อม..." />
-                <button type="submit" class="button-primary" id="home-ai-send">ส่ง</button>
-            </form>
+                <form id="home-ai-form" class="ai-home-form">
+                    @csrf
+                    <label class="sr-only" for="home-ai-input">ถามผู้ช่วย ClickFix</label>
+                    <input id="home-ai-input" class="ai-home-input" type="text" maxlength="5000" placeholder="พิมพ์คำถามของคุณ..." required>
+                    <button type="submit" class="button-primary" id="home-ai-send">ส่งคำถาม</button>
+                </form>
+            @else
+                <div class="ai-guest-prompt">
+                    <p>เข้าสู่ระบบเพื่อเริ่มสนทนากับผู้ช่วยเกี่ยวกับสินค้าและบริการซ่อม</p>
+                    <a href="{{ route('login') }}" class="button-primary">เข้าสู่ระบบเพื่อถาม</a>
+                </div>
+            @endauth
         </div>
-    </div>
+    </section>
 
-    <div class="home-section">
-        <div class="section-head">
-            <div>
-                <h2>หมวดหมู่หลัก</h2>
-                <p>เลือกสิ่งที่ต้องการได้จากระบบที่ออกแบบให้ใช้งานง่าย</p>
-            </div>
+    <section class="closing-cta" aria-labelledby="closing-cta-title">
+        <div>
+            <span class="section-kicker">CLICKFIX, YOUR WAY</span>
+            <h2 id="closing-cta-title">พร้อมเริ่มดูแลคอมพิวเตอร์ของคุณหรือยัง?</h2>
+            <p>เลือกสินค้า จัดสเป็ค หรือเริ่มส่งคำขอซ่อมได้จากบัญชี ClickFix</p>
         </div>
-
-        <div class="category-grid">
-            <div class="category-card">
-                <h3>คอมเซ็ต</h3>
-                <p>ชุดคอมฯ พร้อมใช้งานที่คัดสรรจากประสิทธิภาพและความคุ้มค่า</p>
-                <a href="{{ route('products.category', ['section' => 'prebuilt']) }}" class="button-secondary">เลือกคอมเซ็ต</a>
-            </div>
-
-            <div class="category-card">
-                <h3>CPU</h3>
-                <p>ชิปประมวลผลที่เหมาะกับงานทั่วไป เกม และงานกราฟิก</p>
-                <a href="{{ route('products.category', ['section' => 'cpu']) }}" class="button-secondary">เลือก CPU</a>
-            </div>
-
-            <div class="category-card">
-                <h3>GPU</h3>
-                <p>การ์ดจอที่เพิ่มประสิทธิภาพและภาพสำหรับเกมและงานกราฟิก</p>
-                <a href="{{ route('products.category', ['section' => 'gpu']) }}" class="button-secondary">เลือก GPU</a>
-            </div>
-
-            <div class="category-card">
-                <h3>RAM</h3>
-                <p>หน่วยความจำที่ช่วยด้านประสิทธิภาพและความเร็วของระบบ</p>
-                <a href="{{ route('products.category', ['section' => 'ram']) }}" class="button-secondary">เลือก RAM</a>
-            </div>
-
-            <div class="category-card">
-                <h3>Storage</h3>
-                <p>SSD และฮาร์ดดิสก์ที่ให้ความเร็วและพื้นที่เก็บข้อมูล</p>
-                <a href="{{ route('products.category', ['section' => 'storage']) }}" class="button-secondary">เลือก Storage</a>
-            </div>
-
-            <div class="category-card">
-                <h3>PSU</h3>
-                <p>แหล่งจ่ายไฟที่เสถียรและปลอดภัยสำหรับการใช้งานจริง</p>
-                <a href="{{ route('products.category', ['section' => 'psu']) }}" class="button-secondary">เลือก PSU</a>
-            </div>
+        <div class="closing-cta-actions">
+            @guest
+                <a href="{{ route('register') }}" class="button-primary">สร้างบัญชี</a>
+                <a href="{{ route('login') }}" class="button-secondary">เข้าสู่ระบบ</a>
+            @else
+                @if(auth()->user()->role === 'admin')
+                    <a href="{{ route('admin.dashboard') }}" class="button-primary">ไปแผงควบคุม</a>
+                @elseif(auth()->user()->role === 'technician')
+                    <a href="{{ route('technician.dashboard') }}" class="button-primary">ไปพื้นที่ช่าง</a>
+                @else
+                    <a href="{{ route('dashboard') }}" class="button-primary">เลือกซื้อสินค้า</a>
+                    <a href="{{ route('repairs.create') }}" class="button-secondary">แจ้งซ่อม</a>
+                @endif
+            @endguest
         </div>
-    </div>
-</div>
+    </section>
+</main>
 
 <script>
 (function () {
@@ -449,6 +275,8 @@
     const input = document.getElementById('home-ai-input');
     const sendBtn = document.getElementById('home-ai-send');
     const status = document.getElementById('home-ai-status');
+    if (!chatBox || !form || !input || !sendBtn || !status) return;
+
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     let loadingBubble = null;
 
@@ -464,7 +292,7 @@
         sendBtn.disabled = isLoading;
         sendBtn.setAttribute('aria-busy', String(isLoading));
         chatBox.setAttribute('aria-busy', String(isLoading));
-        sendBtn.textContent = isLoading ? 'กำลังตอบ...' : 'ส่ง';
+        sendBtn.textContent = isLoading ? 'กำลังตอบ...' : 'ส่งคำถาม';
         status.textContent = isLoading ? 'กำลังรอคำตอบจากผู้ช่วย' : '';
 
         if (isLoading) {
@@ -486,9 +314,10 @@
         }
     }
 
-    form.addEventListener('submit', function (e) {
-        e.preventDefault();
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
         if (sendBtn.disabled) return;
+
         const message = input.value.trim();
         if (!message) return;
 
@@ -496,7 +325,7 @@
         input.value = '';
         setLoading(true);
 
-        fetch('/ai/chat/message', {
+        fetch('{{ route('ai.chat.message') }}', {
             method: 'POST',
             credentials: 'same-origin',
             headers: {
@@ -508,17 +337,17 @@
             body: JSON.stringify({ message: message })
         })
         .then(async response => {
-            const text = await response.text();
+            const data = await response.json().catch(() => ({}));
             if (!response.ok) {
-                throw new Error('HTTP ' + response.status + ': ' + text);
+                throw new Error(data.reply || 'บริการไม่พร้อมใช้งาน (HTTP ' + response.status + ')');
             }
-            return JSON.parse(text);
+            return data;
         })
         .then(data => {
-            addBubble((data && data.reply) ? data.reply : 'ขออภัยไม่มีคำตอบ', 'assistant');
+            addBubble((data && data.reply) ? data.reply : 'ขออภัย ไม่มีคำตอบจากระบบ', 'assistant');
         })
-        .catch(error => {
-            addBubble('เกิดข้อผิดพลาด: ' + error.message, 'assistant');
+        .catch(() => {
+            addBubble('ขออภัย ระบบผู้ช่วยยังไม่พร้อมใช้งาน กรุณาลองอีกครั้งภายหลัง', 'assistant');
         })
         .finally(() => {
             setLoading(false);
