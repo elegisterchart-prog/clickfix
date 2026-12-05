@@ -124,6 +124,111 @@ class SecurityHardeningTest extends TestCase
             ->assertOk();
     }
 
+    public function test_customer_can_preview_an_update_attachment_inline(): void
+    {
+        Storage::fake();
+
+        $owner = User::factory()->create();
+        $technician = User::factory()->create(['role' => 'technician']);
+        $repair = $this->createRepair($owner, $technician->email);
+        $path = "repairs/{$repair->id}/updates/update.jpg";
+        $videoPath = "repairs/{$repair->id}/updates/update.mp4";
+        Storage::put($path, 'image content');
+        Storage::put($videoPath, 'video content');
+
+        $update = RepairUpdate::create([
+            'repair_request_id' => $repair->id,
+            'user_id' => $technician->id,
+            'status' => 'in_progress',
+            'message' => 'Photo from technician',
+            'attachments' => [$path, $videoPath],
+        ]);
+
+        $response = $this->actingAs($owner)
+            ->get(route('repairs.update.preview', [
+                'repairId' => $repair->id,
+                'updateId' => $update->id,
+                'index' => 0,
+            ]));
+
+        $response->assertOk()
+            ->assertHeader('Content-Type', 'image/jpeg')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+
+        $this->actingAs($owner)
+            ->get(route('repairs.show', ['id' => $repair->id]))
+            ->assertOk()
+            ->assertSee(route('repairs.update.preview', [
+                'repairId' => $repair->id,
+                'updateId' => $update->id,
+                'index' => 0,
+            ]))
+            ->assertSee(route('repairs.update.preview', [
+                'repairId' => $repair->id,
+                'updateId' => $update->id,
+                'index' => 1,
+            ]))
+            ->assertSee('<img', false)
+            ->assertSee('<video', false);
+
+        $this->actingAs($owner)
+            ->get(route('repairs.update.preview', [
+                'repairId' => $repair->id,
+                'updateId' => $update->id,
+                'index' => 1,
+            ]))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'video/mp4');
+    }
+
+    public function test_assigned_technician_can_preview_customer_attachment_inline(): void
+    {
+        Storage::fake();
+
+        $owner = User::factory()->create();
+        $technician = User::factory()->create(['role' => 'technician']);
+        $repair = $this->createRepair($owner, $technician->email);
+        $path = "repairs/{$repair->id}/customer.jpg";
+        Storage::put($path, 'image content');
+        $repair->attachments = [$path];
+        $repair->save();
+
+        $response = $this->actingAs($technician)
+            ->get(route('repairs.preview', ['id' => $repair->id, 'index' => 0]))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/jpeg');
+
+        $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+
+        $this->actingAs($owner)
+            ->get(route('repairs.show', ['id' => $repair->id]))
+            ->assertOk()
+            ->assertSee(route('repairs.preview', ['id' => $repair->id, 'index' => 0]))
+            ->assertSee('<img', false);
+    }
+
+    public function test_admin_can_see_customer_attachment_inline(): void
+    {
+        Storage::fake();
+
+        $owner = User::factory()->create();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $repair = $this->createRepair($owner, 'technician@example.test');
+        $path = "repairs/{$repair->id}/customer.jpg";
+        Storage::put($path, 'image content');
+        $repair->attachments = [$path];
+        $repair->save();
+
+        $this->actingAs($admin)
+            ->get(route('admin.repairs.show', ['id' => $repair->id]))
+            ->assertOk()
+            ->assertSee(route('repairs.preview', ['id' => $repair->id, 'index' => 0]))
+            ->assertSee('<img', false);
+    }
+
     public function test_unrelated_customer_cannot_download_a_repair_update_attachment(): void
     {
         Storage::fake();
@@ -149,6 +254,13 @@ class SecurityHardeningTest extends TestCase
                 'updateId' => $update->id,
                 'index' => 0,
             ]))
+            ->assertForbidden();
+
+        $this->get(route('repairs.update.preview', [
+            'repairId' => $repair->id,
+            'updateId' => $update->id,
+            'index' => 0,
+        ]))
             ->assertForbidden();
     }
 

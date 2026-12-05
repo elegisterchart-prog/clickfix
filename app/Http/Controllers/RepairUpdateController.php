@@ -85,6 +85,28 @@ class RepairUpdateController extends Controller
     {
         $repair = RepairRequest::findOrFail($repairId);
         $update = $repair->updates()->findOrFail($updateId);
+        $path = $this->authorizedUpdateAttachmentPath($repair, $update, $index);
+
+        return Storage::download($path);
+    }
+
+    public function previewUpdateAttachment($repairId, $updateId, $index)
+    {
+        $repair = RepairRequest::findOrFail($repairId);
+        $update = $repair->updates()->findOrFail($updateId);
+        $path = $this->authorizedUpdateAttachmentPath($repair, $update, $index);
+        $mimeType = Storage::mimeType($path);
+
+        abort_unless(
+            $mimeType && (str_starts_with($mimeType, 'image/') || str_starts_with($mimeType, 'video/')) && $mimeType !== 'image/svg+xml',
+            415
+        );
+
+        return Storage::response($path, basename($path), ['Cache-Control' => 'private, no-store'], 'inline');
+    }
+
+    private function authorizedUpdateAttachmentPath(RepairRequest $repair, RepairUpdate $update, $index): string
+    {
 
         $user = Auth::user();
         $isAdmin = $user->role === 'admin';
@@ -102,7 +124,8 @@ class RepairUpdateController extends Controller
             abort(404);
         }
         $path = $files[$index];
-        if (! Storage::exists($path)) abort(404);
-        return Storage::download($path);
+        abort_unless(Storage::exists($path), 404);
+
+        return $path;
     }
 }

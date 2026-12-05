@@ -34,12 +34,29 @@
 
             <div style="padding:22px; border:1px solid #e2e8f0; border-radius:22px; background:#ffffff;">
                 <h3 style="margin-top:0;">ไฟล์แนบลูกค้า</h3>
-                @if ($repair->attachments)
-                    <ul style="margin:12px 0 0; padding-left:18px; color:#334155;">
+                @if ($repair->attachments && count($repair->attachments))
+                    <div style="display:grid; gap:12px; margin-top:12px;">
                         @foreach ($repair->attachments as $i => $path)
-                            <li style="margin-bottom:8px;"><a href="{{ route('repairs.download', ['id' => $repair->id, 'index' => $i]) }}" style="color:#2563eb; text-decoration:none;">ไฟล์ลูกค้า #{{ $i+1 }}</a></li>
+                            @php
+                                $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                                $previewUrl = route('repairs.preview', ['id' => $repair->id, 'index' => $i]);
+                                $downloadUrl = route('repairs.download', ['id' => $repair->id, 'index' => $i]);
+                            @endphp
+                            <div>
+                                @if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'heic'], true))
+                                    <a href="{{ $previewUrl }}" target="_blank" rel="noopener">
+                                        <img src="{{ $previewUrl }}" alt="รูปจากลูกค้า #{{ $i + 1 }}" loading="lazy" style="width:100%; max-height:220px; object-fit:contain; border-radius:8px;">
+                                    </a>
+                                @elseif (in_array($extension, ['mp4', 'mov', 'avi', 'mkv', 'webm'], true))
+                                    <video controls playsinline preload="metadata" style="width:100%; max-height:240px; border-radius:8px;">
+                                        <source src="{{ $previewUrl }}">
+                                        เบราว์เซอร์ไม่รองรับการเล่นวิดีโอนี้
+                                    </video>
+                                @endif
+                                <a href="{{ $downloadUrl }}" style="display:inline-block; margin-top:8px; color:#2563eb; text-decoration:none;">ดาวน์โหลดไฟล์ลูกค้า #{{ $i + 1 }}</a>
+                            </div>
                         @endforeach
-                    </ul>
+                    </div>
                 @else
                     <div style="margin-top:12px; color:#64748b;">ไม่มีไฟล์แนบ</div>
                 @endif
@@ -62,11 +79,28 @@
                                 @if ($update->attachments)
                                     <div style="margin-top:12px;">
                                         <strong style="color:#0f172a;">ไฟล์อัปเดต:</strong>
-                                        <ul style="margin:8px 0 0; padding-left:18px; color:#334155;">
+                                        <div style="display:grid; gap:12px; margin-top:8px;">
                                             @foreach ($update->attachments as $i => $path)
-                                                <li style="margin-bottom:6px;"><a href="{{ Storage::url($path) }}" target="_blank" style="color:#2563eb; text-decoration:none;">ข้อมูลงาน #{{ $i+1 }}</a></li>
+                                                @php
+                                                    $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                                                    $previewUrl = route('repairs.update.preview', ['repairId' => $repair->id, 'updateId' => $update->id, 'index' => $i]);
+                                                    $downloadUrl = route('repairs.update.download', ['repairId' => $repair->id, 'updateId' => $update->id, 'index' => $i]);
+                                                @endphp
+                                                <div>
+                                                    @if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'heic'], true))
+                                                        <a href="{{ $previewUrl }}" target="_blank" rel="noopener">
+                                                            <img src="{{ $previewUrl }}" alt="รูปจากการอัปเดต #{{ $i + 1 }}" loading="lazy" style="width:100%; max-height:220px; object-fit:contain; border-radius:8px;">
+                                                        </a>
+                                                    @elseif (in_array($extension, ['mp4', 'mov', 'avi', 'mkv', 'webm'], true))
+                                                        <video controls playsinline preload="metadata" style="width:100%; max-height:240px; border-radius:8px;">
+                                                            <source src="{{ $previewUrl }}">
+                                                            เบราว์เซอร์ไม่รองรับการเล่นวิดีโอนี้
+                                                        </video>
+                                                    @endif
+                                                    <a href="{{ $downloadUrl }}" style="display:inline-block; margin-top:6px; color:#2563eb; text-decoration:none;">ดาวน์โหลดไฟล์อัปเดต #{{ $i + 1 }}</a>
+                                                </div>
                                             @endforeach
-                                        </ul>
+                                        </div>
                                     </div>
                                 @endif
                             </div>

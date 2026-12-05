@@ -54,13 +54,30 @@
             <div>{{ $repair->preferred_contact_time ?? '-' }}</div>
 
             <h3 style="margin-top:16px;">ไฟล์แนบ</h3>
-            <div>
-                @if ($repair->attachments)
-                    <ul>
-                        @foreach ($repair->attachments as $i => $f)
-                            <li><a href="{{ route('repairs.download', ['id' => $repair->id, 'index' => $i]) }}">ดาวน์โหลดไฟล์ #{{ $i+1 }}</a></li>
-                        @endforeach
-                    </ul>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px;">
+                @if ($repair->attachments && count($repair->attachments))
+                    @foreach ($repair->attachments as $i => $file)
+                        @php
+                            $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+                            $previewUrl = route('repairs.preview', ['id' => $repair->id, 'index' => $i]);
+                            $downloadUrl = route('repairs.download', ['id' => $repair->id, 'index' => $i]);
+                        @endphp
+                        <div style="padding:10px; border:1px solid #e2e8f0; border-radius:12px;">
+                            @if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'heic'], true))
+                                <a href="{{ $previewUrl }}" target="_blank" rel="noopener">
+                                    <img src="{{ $previewUrl }}" alt="รูปที่แนบมากับคำแจ้งซ่อม #{{ $i + 1 }}" loading="lazy" style="width:100%; max-height:220px; object-fit:contain; border-radius:8px;">
+                                </a>
+                            @elseif (in_array($extension, ['mp4', 'mov', 'avi', 'mkv', 'webm'], true))
+                                <video controls playsinline preload="metadata" style="width:100%; max-height:240px; border-radius:8px;">
+                                    <source src="{{ $previewUrl }}">
+                                    เบราว์เซอร์ไม่รองรับการเล่นวิดีโอนี้
+                                </video>
+                            @else
+                                <div>ไฟล์แนบ #{{ $i + 1 }}</div>
+                            @endif
+                            <a href="{{ $downloadUrl }}" style="display:inline-block; margin-top:8px;">ดาวน์โหลดไฟล์ #{{ $i + 1 }}</a>
+                        </div>
+                    @endforeach
                 @else
                     <div>ไม่มีไฟล์แนบ</div>
                 @endif
@@ -75,12 +92,31 @@
                                 <div style="font-weight:600;">@if($u->status) สถานะ: {{ $u->status }} @endif</div>
                                 <div style="font-size:0.95rem; color:#374151; margin-top:6px;">{{ $u->message ?? '-' }}</div>
                                 <div style="margin-top:6px;">
-                                    @if ($u->attachments)
-                                        <ul>
-                                            @foreach ($u->attachments as $i => $p)
-                                                <li><a href="{{ route('repairs.update.download', ['repairId' => $repair->id, 'updateId' => $u->id, 'index' => $i]) }}" target="_blank">ไฟล์อัปเดต #{{ $i+1 }}</a></li>
+                                    @if ($u->attachments && count($u->attachments))
+                                        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px;">
+                                            @foreach ($u->attachments as $i => $file)
+                                                @php
+                                                    $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+                                                    $previewUrl = route('repairs.update.preview', ['repairId' => $repair->id, 'updateId' => $u->id, 'index' => $i]);
+                                                    $downloadUrl = route('repairs.update.download', ['repairId' => $repair->id, 'updateId' => $u->id, 'index' => $i]);
+                                                @endphp
+                                                <div style="padding:10px; border:1px solid #e2e8f0; border-radius:12px;">
+                                                    @if (in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'heic'], true))
+                                                        <a href="{{ $previewUrl }}" target="_blank" rel="noopener">
+                                                            <img src="{{ $previewUrl }}" alt="รูปจากการอัปเดตงาน #{{ $i + 1 }}" loading="lazy" style="width:100%; max-height:220px; object-fit:contain; border-radius:8px;">
+                                                        </a>
+                                                    @elseif (in_array($extension, ['mp4', 'mov', 'avi', 'mkv', 'webm'], true))
+                                                        <video controls playsinline preload="metadata" style="width:100%; max-height:240px; border-radius:8px;">
+                                                            <source src="{{ $previewUrl }}">
+                                                            เบราว์เซอร์ไม่รองรับการเล่นวิดีโอนี้
+                                                        </video>
+                                                    @else
+                                                        <div>ไฟล์อัปเดต #{{ $i + 1 }}</div>
+                                                    @endif
+                                                    <a href="{{ $downloadUrl }}" style="display:inline-block; margin-top:8px;">ดาวน์โหลดไฟล์ #{{ $i + 1 }}</a>
+                                                </div>
                                             @endforeach
-                                        </ul>
+                                        </div>
                                     @endif
                                 </div>
                                 <div style="font-size:0.85rem; color:#6b7280; margin-top:6px;">โดย: {{ $u->user?->name ?? 'เจ้าหน้าที่' }} เมื่อ {{ $u->created_at->format('Y-m-d H:i') }}</div>

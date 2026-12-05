@@ -120,22 +120,44 @@ class RepairRequestController extends Controller
     public function downloadAttachment($id, $index)
     {
         $r = RepairRequest::findOrFail($id);
+        $path = $this->authorizedAttachmentPath($r, $index);
+
+        return Storage::download($path);
+    }
+
+    public function previewAttachment($id, $index)
+    {
+        $r = RepairRequest::findOrFail($id);
+        $path = $this->authorizedAttachmentPath($r, $index);
+        $mimeType = Storage::mimeType($path);
+
+        abort_unless(
+            $mimeType && (str_starts_with($mimeType, 'image/') || str_starts_with($mimeType, 'video/')) && $mimeType !== 'image/svg+xml',
+            415
+        );
+
+        return Storage::response($path, basename($path), ['Cache-Control' => 'private, no-store'], 'inline');
+    }
+
+    private function authorizedAttachmentPath(RepairRequest $repair, $index): string
+    {
         $user = Auth::user();
         $isAdmin = $user->role === 'admin';
         $isAssignedTechnician = $user->role === 'technician'
-            && strcasecmp((string) $r->assigned_to, (string) $user->email) === 0;
+            && strcasecmp((string) $repair->assigned_to, (string) $user->email) === 0;
 
-        if (! $isAdmin && ! $isAssignedTechnician && ! $this->userCanAccessRepair($r)) {
+        if (! $isAdmin && ! $isAssignedTechnician && ! $this->userCanAccessRepair($repair)) {
             abort(403);
         }
 
-        $files = $r->attachments ?? [];
+        $files = $repair->attachments ?? [];
         if (! isset($files[$index])) {
             abort(404);
         }
         $path = $files[$index];
-        if (! Storage::exists($path)) abort(404);
-        return Storage::download($path);
+        abort_unless(Storage::exists($path), 404);
+
+        return $path;
     }
 
     private function userCanAccessRepair(RepairRequest $repair)

@@ -82,7 +82,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/repairs/{id}', [\App\Http\Controllers\RepairRequestController::class, 'show'])->name('repairs.show');
     Route::post('/repairs/{id}/status', [\App\Http\Controllers\RepairRequestController::class, 'updateStatus'])->name('repairs.update_status');
     Route::post('/repairs/{id}/accept', [\App\Http\Controllers\RepairQuoteController::class, 'accept'])->name('repairs.accept');
+    Route::get('/repairs/{id}/preview/{index}', [\App\Http\Controllers\RepairRequestController::class, 'previewAttachment'])->name('repairs.preview');
     Route::get('/repairs/{id}/download/{index}', [\App\Http\Controllers\RepairRequestController::class, 'downloadAttachment'])->name('repairs.download');
+    Route::get('/repairs/{repairId}/updates/{updateId}/preview/{index}', [\App\Http\Controllers\RepairUpdateController::class, 'previewUpdateAttachment'])->name('repairs.update.preview');
     Route::get('/repairs/{repairId}/updates/{updateId}/download/{index}', [\App\Http\Controllers\RepairUpdateController::class, 'downloadUpdateAttachment'])->name('repairs.update.download');
 
     // AI Chat (local LLM)
