@@ -381,9 +381,10 @@
                 <div class="ai-status-pill">พร้อมช่วยเลือกชิ้นส่วน</div>
             </div>
 
-            <div id="home-ai-chat" class="ai-home-chat" aria-live="polite">
+            <div id="home-ai-chat" class="ai-home-chat" aria-live="polite" aria-busy="false">
                 <div class="ai-bubble assistant">สวัสดี! ผมช่วยแนะนำชิ้นส่วน คอมพิวเตอร์ และคำถามเรื่องซ่อมได้เลย</div>
             </div>
+            <p id="home-ai-status" class="sr-only" role="status" aria-live="polite"></p>
 
             <form id="home-ai-form" class="ai-home-form">
                 @csrf
@@ -447,7 +448,9 @@
     const form = document.getElementById('home-ai-form');
     const input = document.getElementById('home-ai-input');
     const sendBtn = document.getElementById('home-ai-send');
+    const status = document.getElementById('home-ai-status');
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    let loadingBubble = null;
 
     function addBubble(text, role) {
         const bubble = document.createElement('div');
@@ -459,11 +462,33 @@
 
     function setLoading(isLoading) {
         sendBtn.disabled = isLoading;
+        sendBtn.setAttribute('aria-busy', String(isLoading));
+        chatBox.setAttribute('aria-busy', String(isLoading));
         sendBtn.textContent = isLoading ? 'กำลังตอบ...' : 'ส่ง';
+        status.textContent = isLoading ? 'กำลังรอคำตอบจากผู้ช่วย' : '';
+
+        if (isLoading) {
+            loadingBubble = document.createElement('div');
+            loadingBubble.className = 'ai-bubble assistant ai-loading-skeleton';
+            loadingBubble.setAttribute('aria-hidden', 'true');
+
+            for (let index = 0; index < 3; index++) {
+                const line = document.createElement('span');
+                line.className = 'loading-skeleton-line';
+                loadingBubble.appendChild(line);
+            }
+
+            chatBox.appendChild(loadingBubble);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        } else {
+            loadingBubble?.remove();
+            loadingBubble = null;
+        }
     }
 
     form.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (sendBtn.disabled) return;
         const message = input.value.trim();
         if (!message) return;
 

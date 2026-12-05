@@ -17,7 +17,7 @@
     @else
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:18px; margin-top:18px;">
             @foreach ($products as $product)
-                <div style="border:1px solid #e2e8f0; border-radius:14px; padding:18px; background:#ffffff; box-shadow:0 8px 20px rgba(15,23,42,0.04); display:flex; flex-direction:column; justify-content:space-between;">
+                <div class="product-card" style="border:1px solid #e2e8f0; border-radius:14px; padding:18px; background:#ffffff; box-shadow:0 8px 20px rgba(15,23,42,0.04); display:flex; flex-direction:column; justify-content:space-between;">
                     <div>
                         <div style="font-size:1.1rem; font-weight:800; margin-bottom:10px;">{{ $product->name }}</div>
                         <div style="color:#475569; line-height:1.6; min-height:60px;">{{ $product->details ?? '-' }}</div>

@@ -9,7 +9,7 @@
         <p>พิมพ์คำถามหรือรายละเอียดที่ต้องการความช่วยเหลือ</p>
     </header>
 
-    <div id="chat-box" class="ai-chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="ประวัติการสนทนา">
+    <div id="chat-box" class="ai-chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="ประวัติการสนทนา" aria-busy="false">
         <p class="chat-status">เริ่มสนทนาได้เลย</p>
     </div>
 
@@ -54,7 +54,20 @@
         appendMessage('user', msg);
         input.value = '';
         submitButton.disabled = true;
+        submitButton.setAttribute('aria-busy', 'true');
+        chatBox.setAttribute('aria-busy', 'true');
         status.textContent = 'กำลังรอคำตอบ...';
+
+        const loadingMessage = document.createElement('div');
+        loadingMessage.className = 'chat-message chat-message-assistant chat-loading-skeleton';
+        loadingMessage.setAttribute('aria-hidden', 'true');
+        for (let index = 0; index < 3; index++) {
+            const line = document.createElement('span');
+            line.className = 'loading-skeleton-line';
+            loadingMessage.appendChild(line);
+        }
+        chatBox.appendChild(loadingMessage);
+        chatBox.scrollTop = chatBox.scrollHeight;
 
         fetch("/ai/chat/message", {
             method: 'POST',
@@ -81,7 +94,10 @@
         }).catch(err=>{
             appendMessage('assistant', 'ส่งข้อความไม่สำเร็จ: ' + err.message);
         }).finally(() => {
+            loadingMessage.remove();
             submitButton.disabled = false;
+            submitButton.setAttribute('aria-busy', 'false');
+            chatBox.setAttribute('aria-busy', 'false');
             status.textContent = '';
             input.focus();
         });
