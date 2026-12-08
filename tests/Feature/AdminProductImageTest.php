@@ -21,9 +21,11 @@ class AdminProductImageTest extends TestCase
         $this->get(route('admin.products'))
             ->assertOk()
             ->assertSee('enctype="multipart/form-data"', false)
-            ->assertSee('name="image"', false);
+            ->assertSee('name="image"', false)
+            ->assertSee('ไม่เกิน 10 MB');
 
         $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', true);
+        $png = str_pad($png, 6 * 1024 * 1024, "\0");
         $this->post(route('admin.products.add'), [
             'name' => 'Uploaded Image CPU',
             'sku' => 'UPLOAD-IMAGE-CPU',
@@ -63,6 +65,43 @@ class AdminProductImageTest extends TestCase
 
         $this->assertDatabaseMissing('products', ['id' => $product->id]);
         Storage::disk('public')->assertMissing($product->image_path);
+    }
+
+    public function test_product_image_upload_rejects_images_over_10_mb(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', true);
+        $png = str_pad($png, 10 * 1024 * 1024 + 1, "\0");
+        $this->from(route('admin.products'))
+            ->post(route('admin.products.add'), [
+                'name' => 'Oversized Image Product',
+                'category' => 'cpu',
+                'image' => UploadedFile::fake()->createWithContent('image.png', $png),
+            ])
+            ->assertSessionHasErrors('image');
+
+        $this->assertDatabaseMissing('products', ['name' => 'Oversized Image Product']);
+        $this->assertSame([], Storage::disk('public')->allFiles('products'));
+    }
+
+    public function test_admin_can_upload_a_3_mb_jpeg_product_image(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+
+        $jpeg = file_get_contents(public_path('images/categories/cpu-ryzen-9950x-front.jpg'));
+        $jpeg = str_pad($jpeg, 3 * 1024 * 1024, "\0");
+
+        $this->post(route('admin.products.add'), [
+            'name' => 'Uploaded Image JPEG',
+            'category' => 'cpu',
+            'image' => UploadedFile::fake()->createWithContent('cpu.jpg', $jpeg),
+        ])->assertRedirect();
+
+        $product = Product::where('name', 'Uploaded Image JPEG')->firstOrFail();
+        Storage::disk('public')->assertExists($product->image_path);
     }
 
     public function test_product_image_upload_rejects_svg_files(): void

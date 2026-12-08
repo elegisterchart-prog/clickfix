@@ -123,7 +123,7 @@ This project is configured for a PHP + Laravel deployment with a PostgreSQL data
 
 ### Product image uploads
 
-Admins can upload JPG, PNG, or WebP product images up to 5 MB. Files are stored on Laravel's public disk under `storage/app/public/products`; after updating locally, run `php artisan migrate` and run `php artisan storage:link` once. The Docker startup command runs migrations and creates the public storage link automatically. In production, mount persistent storage at `storage/app/public` so uploads survive container replacement.
+Admins can upload JPG, PNG, or WebP product images up to 10 MB; HEIC is not supported. Files are stored on Laravel's public disk under `storage/app/public/products`; after updating locally, run `php artisan migrate` and run `php artisan storage:link` once. The Docker startup command runs migrations and creates the public storage link automatically. In production, mount persistent storage at `storage/app/public` so uploads survive container replacement.
 
 ### Required environment variables
 

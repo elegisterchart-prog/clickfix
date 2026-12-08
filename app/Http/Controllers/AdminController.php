@@ -155,7 +155,11 @@ class AdminController extends Controller
             'price' => ['nullable', 'numeric', 'min:0'],
             'stock' => ['nullable', 'integer', 'min:0'],
             'details' => ['nullable', 'string'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+        ], [
+            'image.image' => 'ไฟล์ต้องเป็นรูปภาพ JPG, PNG หรือ WebP ที่ถูกต้อง',
+            'image.mimes' => 'รองรับเฉพาะไฟล์ JPG, PNG หรือ WebP',
+            'image.max' => 'รูปสินค้าต้องมีขนาดไม่เกิน 10 MB',
         ]);
 
         $imagePath = null;

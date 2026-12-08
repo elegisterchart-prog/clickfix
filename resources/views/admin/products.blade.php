@@ -21,7 +21,7 @@
             <input type="number" min="0" name="stock" value="{{ old('stock') }}" placeholder="จำนวนสต็อก" style="flex:1; min-width:120px; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1;">
         </div>
         <textarea name="details" placeholder="คำอธิบายสินค้า (ไม่บังคับ)" rows="2" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1;">{{ old('details') }}</textarea>
-        <label for="product-image">รูปสินค้า (JPG, PNG หรือ WebP ไม่เกิน 5 MB)</label>
+        <label for="product-image">รูปสินค้า (JPG, PNG หรือ WebP ไม่เกิน 10 MB)</label>
         <input id="product-image" type="file" name="image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
         @error('image')
             <div class="alert" role="alert">{{ $message }}</div>

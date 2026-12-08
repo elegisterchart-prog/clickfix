@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     zlib1g-dev \
     curl \
     && docker-php-ext-install pdo_pgsql pgsql mbstring exif pcntl bcmath zip \
-    && printf 'upload_max_filesize=6M\npost_max_size=8M\n' > /usr/local/etc/php/conf.d/uploads.ini \
+    && printf 'upload_max_filesize=12M\npost_max_size=14M\n' > /usr/local/etc/php/conf.d/uploads.ini \
     && a2enmod rewrite headers expires \
     && rm -rf /var/www/html/*
 
