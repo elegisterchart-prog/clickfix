@@ -9,9 +9,9 @@
         <form method="GET" style="display:inline-block;">
             <select name="status" onchange="this.form.submit()">
                 <option value="">สถานะ: ทั้งหมด</option>
-                <option value="open" {{ request('status')=='open'? 'selected':'' }}>Open</option>
-                <option value="in_progress" {{ request('status')=='in_progress'? 'selected':'' }}>In Progress</option>
-                <option value="closed" {{ request('status')=='closed'? 'selected':'' }}>Closed</option>
+                <option value="waiting" {{ in_array(request('status'), ['waiting', 'pending_quote', 'open'], true) ? 'selected' : '' }}>ระหว่างรอคิว</option>
+                <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>กำลังดำเนินการ</option>
+                <option value="completed" {{ in_array(request('status'), ['completed', 'closed'], true) ? 'selected' : '' }}>เสร็จสิ้น</option>
             </select>
         </form>
     </div>
@@ -27,7 +27,14 @@
                     </div>
                     <div style="text-align:right; min-width:160px;">
                         <div style="font-size:0.95rem; color:#64748b;">{{ $r->created_at->format('Y-m-d H:i') }}</div>
-                        <div style="margin-top:8px; font-weight:700; color:#111827;">{{ $r->status }}</div>
+                        <div style="margin-top:8px; font-weight:700; color:#111827;">
+                            {{ [
+                                'pending_quote' => 'ระหว่างรอคิว',
+                                'open' => 'ระหว่างรอคิว',
+                                'in_progress' => 'กำลังดำเนินการ',
+                                'closed' => 'เสร็จสิ้น',
+                            ][$r->status] ?? ucfirst(str_replace('_', ' ', $r->status)) }}
+                        </div>
                         @if(auth()->check() && auth()->user()->role === 'admin' && $r->quote_status !== 'accepted')
                             <div style="font-size:0.85rem; color:#475569;">({{ $r->quote_status }})</div>
                         @endif

@@ -71,7 +71,13 @@ class RepairRequestController extends Controller
         }
 
         if ($request->filled('status')) {
-            $query->where('status', $request->get('status'));
+            if ($request->get('status') === 'waiting') {
+                $query->whereIn('status', ['pending_quote', 'open']);
+            } elseif ($request->get('status') === 'completed') {
+                $query->where('status', 'closed');
+            } else {
+                $query->where('status', $request->get('status'));
+            }
         }
         if ($request->filled('priority')) {
             $query->where('priority', $request->get('priority'));
