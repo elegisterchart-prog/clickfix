@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     zlib1g-dev \
     curl \
     && docker-php-ext-install pdo_pgsql pgsql mbstring exif pcntl bcmath zip \
+    && printf 'upload_max_filesize=6M\npost_max_size=8M\n' > /usr/local/etc/php/conf.d/uploads.ini \
     && a2enmod rewrite headers expires \
     && rm -rf /var/www/html/*
 
@@ -28,4 +29,4 @@ RUN composer install --no-interaction --no-plugins --no-scripts --prefer-dist --
 
 EXPOSE 80
 
-CMD ["bash", "-lc", "test -n \"$APP_KEY\" || { echo 'APP_KEY is required' >&2; exit 1; }; php artisan migrate --force --no-interaction && apache2-foreground"]
+CMD ["bash", "-lc", "test -n \"$APP_KEY\" || { echo 'APP_KEY is required' >&2; exit 1; }; php artisan migrate --force --no-interaction && { [ -L public/storage ] || php artisan storage:link; } && apache2-foreground"]

@@ -137,10 +137,14 @@
                             : route('login');
                     @endphp
                     <article class="store-product-card">
-                        <a class="product-art product-art-{{ $product->category }}" href="{{ $productUrl }}" aria-label="ดูรายละเอียด {{ $product->name }}">
-                            <span class="product-art-label">{{ strtoupper(substr($product->category, 0, 3)) }}</span>
-                            <span class="product-art-orbit"></span>
-                            <span class="product-art-baseline"></span>
+                        <a class="product-art product-art-{{ $product->category }}{{ $product->image_path ? ' has-product-image' : '' }}" href="{{ $productUrl }}" aria-label="ดูรายละเอียด {{ $product->name }}">
+                            @if($product->image_path)
+                                <img class="product-art-image" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image_path) }}" alt="" loading="lazy">
+                            @else
+                                <span class="product-art-label">{{ strtoupper(substr($product->category, 0, 3)) }}</span>
+                                <span class="product-art-orbit"></span>
+                                <span class="product-art-baseline"></span>
+                            @endif
                             <span class="product-art-caption">CLICKFIX COMPONENTS</span>
                         </a>
                         <div class="store-product-info">

@@ -16,6 +16,7 @@ class Product extends Model
         'price',
         'stock',
         'details',
+        'image_path',
     ];
 
     public static function categories(): array

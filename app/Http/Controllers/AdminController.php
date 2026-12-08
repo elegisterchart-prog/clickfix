@@ -8,6 +8,8 @@ use App\Models\RepairRequest;
 use App\Models\Warranty;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
@@ -153,7 +155,16 @@ class AdminController extends Controller
             'price' => ['nullable', 'numeric', 'min:0'],
             'stock' => ['nullable', 'integer', 'min:0'],
             'details' => ['nullable', 'string'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
+
+        $imagePath = null;
+        if (isset($data['image'])) {
+            $imagePath = $data['image']->storePublicly('products', 'public');
+            if ($imagePath === false) {
+                return back()->withErrors(['image' => 'ไม่สามารถจัดเก็บรูปสินค้าได้ กรุณาลองอีกครั้ง'])->withInput();
+            }
+        }
 
         Product::create([
             'name' => $data['name'],
@@ -162,6 +173,7 @@ class AdminController extends Controller
             'price' => $data['price'] ?? 0,
             'stock' => $data['stock'] ?? 0,
             'details' => $data['details'] ?? null,
+            'image_path' => $imagePath,
         ]);
 
         return redirect()->back()->with('status', 'เพิ่มสินค้าเรียบร้อยแล้ว');
@@ -170,7 +182,15 @@ class AdminController extends Controller
     public function removeProduct(Request $request, $id)
     {
         $product = Product::findOrFail($id);
+        $imagePath = $product->image_path;
         $product->delete();
+
+        if ($imagePath && str_starts_with($imagePath, 'products/') && ! Storage::disk('public')->delete($imagePath)) {
+            Log::warning('Failed to remove product image after deleting product.', [
+                'product_id' => $id,
+                'image_path' => $imagePath,
+            ]);
+        }
 
         return redirect()->back()->with('status', 'ลบสินค้าสำเร็จแล้ว');
     }

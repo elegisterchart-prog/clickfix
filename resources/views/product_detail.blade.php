@@ -5,6 +5,9 @@
     <a href="{{ url()->previous() }}" class="button-secondary" style="margin-bottom:12px; display:inline-block;">ย้อนกลับ</a>
 
     <h2 style="margin-top:0;">{{ $item['name'] }}</h2>
+    @if (! empty($item['image_path']))
+        <img class="product-detail-image" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item['image_path']) }}" alt="รูปสินค้า {{ $item['name'] }}" loading="lazy">
+    @endif
     <div style="display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap; margin-top:12px;">
         <div style="flex:1; min-width:320px;">
             <div style="padding:18px; border:1px solid #e2e8f0; border-radius:16px; background:#f8fafc;">
