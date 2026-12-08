@@ -617,6 +617,97 @@ body .page-wrapper :is(.service-card, .summary-card, .component-card, .feature-c
     box-shadow: 0 10px 28px rgb(0 0 0 / 20%);
 }
 
+.category-service-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px !important;
+}
+
+.category-visual {
+    position: relative;
+    min-height: 150px;
+    overflow: hidden;
+    border: 1px solid rgb(148 190 229 / 18%);
+    border-radius: 14px;
+    background: #0a1421;
+    isolation: isolate;
+}
+
+.category-visual-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0;
+    animation: category-image-cycle 16s ease-in-out infinite;
+}
+
+@keyframes category-image-cycle {
+    0%,
+    3% {
+        opacity: 0;
+    }
+
+    6%,
+    20% {
+        opacity: 1;
+    }
+
+    25%,
+    100% {
+        opacity: 0;
+    }
+}
+
+.category-visual::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(5 12 21 / 2%) 20%, rgb(5 12 21 / 78%) 100%);
+    content: "";
+    pointer-events: none;
+}
+
+.category-visual-overlay {
+    position: absolute;
+    z-index: 2;
+    right: 15px;
+    bottom: 13px;
+    left: 15px;
+    display: grid;
+    gap: 4px;
+    pointer-events: none;
+}
+
+.category-visual-overlay span {
+    color: #a7dfff;
+    font-size: 0.58rem;
+    font-weight: 850;
+    letter-spacing: 0.13em;
+}
+
+.category-visual-overlay strong {
+    color: #f2f7ff;
+    font-size: 1.15rem;
+    line-height: 1.2;
+    text-shadow: 0 2px 12px rgb(0 0 0 / 50%);
+}
+
+.category-service-copy {
+    flex: 1 1 auto;
+}
+
+.category-service-copy h2 {
+    margin: 0 0 8px;
+}
+
+.category-service-copy p {
+    margin: 0;
+}
+
 body .page-wrapper > .card > h2,
 body .page-wrapper > .card > .section-heading {
     margin: 0 0 10px;
@@ -1264,6 +1355,15 @@ body :is(button, .button-primary, .button-secondary, .button-danger, .btn, .nav-
         animation: none !important;
         opacity: 1 !important;
         transform: none !important;
+    }
+
+    .category-visual-image {
+        animation: none !important;
+        opacity: 0;
+    }
+
+    .category-visual-image:first-of-type {
+        opacity: 1;
     }
 }
 

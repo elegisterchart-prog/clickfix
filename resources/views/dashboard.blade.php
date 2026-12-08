@@ -1,6 +1,53 @@
 ﻿@extends('layouts.app')
 
 @section('content')
+@php
+    $categoryImageSets = [
+        'cpu' => [
+            'images/welcome/slide-2.png',
+            'images/welcome/slide-1.jpg',
+            'images/welcome/slide-3.png',
+            'images/welcome/slide-4.jpg',
+        ],
+        'motherboard' => [
+            'images/welcome/slide-1.jpg',
+            'images/welcome/slide-4.jpg',
+            'images/welcome/slide-2.png',
+            'images/welcome/slide-3.png',
+        ],
+        'gpu' => [
+            'images/welcome/slide-3.png',
+            'images/welcome/slide-1.jpg',
+            'images/welcome/slide-2.png',
+            'images/welcome/slide-4.jpg',
+        ],
+        'ram' => [
+            'images/welcome/slide-4.jpg',
+            'images/welcome/slide-2.png',
+            'images/welcome/slide-3.png',
+            'images/welcome/slide-1.jpg',
+        ],
+        'storage' => [
+            'images/welcome/slide-2.png',
+            'images/welcome/slide-4.jpg',
+            'images/welcome/slide-1.jpg',
+            'images/welcome/slide-3.png',
+        ],
+        'psu' => [
+            'images/welcome/slide-1.jpg',
+            'images/welcome/slide-3.png',
+            'images/welcome/slide-4.jpg',
+            'images/welcome/slide-2.png',
+        ],
+        'prebuilt' => [
+            'images/welcome/slide-3.png',
+            'images/welcome/slide-1.jpg',
+            'images/welcome/slide-2.png',
+            'images/welcome/slide-4.jpg',
+        ],
+    ];
+@endphp
+
 <div class="card" style="margin-top: 24px;">
     <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
         <div>
@@ -14,8 +61,25 @@
 
     <div class="service-grid">
         @foreach ($sections as $section)
-            <div class="service-card">
-                <div>
+            @php $images = $categoryImageSets[$section['key']] ?? $categoryImageSets['prebuilt']; @endphp
+            <div class="service-card category-service-card">
+                <div class="category-visual" aria-hidden="true">
+                    @foreach ($images as $imageIndex => $image)
+                        <img
+                            class="category-visual-image"
+                            src="{{ asset($image) }}"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            style="animation-delay: {{ $imageIndex * 4 }}s;"
+                        >
+                    @endforeach
+                    <div class="category-visual-overlay">
+                        <span>CLICKFIX COMPONENTS</span>
+                        <strong>{{ $section['title'] }}</strong>
+                    </div>
+                </div>
+                <div class="category-service-copy">
                     <h2>{{ $section['title'] }}</h2>
                     <p>{{ $section['description'] }}</p>
                 </div>

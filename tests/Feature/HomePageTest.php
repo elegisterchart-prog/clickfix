@@ -74,4 +74,20 @@ class HomePageTest extends TestCase
             ->assertOk()
             ->assertSee(route('technician.dashboard'));
     }
+
+    public function test_product_category_cards_include_rotating_local_images(): void
+    {
+        $response = $this->actingAs(User::factory()->create())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee(asset('images/welcome/slide-1.jpg'))
+            ->assertSee(asset('images/welcome/slide-3.png'))
+            ->assertSee('animation-delay: 12s', false);
+
+        $categoryCards = substr_count($response->getContent(), 'category-service-card');
+        $categoryImages = substr_count($response->getContent(), 'class="category-visual-image"');
+
+        $this->assertGreaterThan(0, $categoryCards);
+        $this->assertSame($categoryCards * 4, $categoryImages);
+    }
 }
