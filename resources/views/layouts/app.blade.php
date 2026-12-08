@@ -34,7 +34,7 @@
             min-height: 100vh;
             background: #f3f6fb;
             color: var(--text);
-            font-family: Inter, "Segoe UI", sans-serif;
+            font-family: "TH SarabunPSK", "TH Sarabun New", "Sarabun", sans-serif;
             position: relative;
             overflow-x: hidden;
         }
