@@ -77,17 +77,30 @@ class HomePageTest extends TestCase
 
     public function test_product_category_cards_include_rotating_local_images(): void
     {
+        $categoryImageSets = config('category_images');
         $response = $this->actingAs(User::factory()->create())
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee(asset('images/welcome/slide-1.jpg'))
-            ->assertSee(asset('images/welcome/slide-3.png'))
-            ->assertSee('animation-delay: 12s', false);
+            ->assertSee('animation-delay: 4s', false)
+            ->assertSee('เครดิตภาพถ่ายและใบอนุญาต');
 
         $categoryCards = substr_count($response->getContent(), 'category-service-card');
         $categoryImages = substr_count($response->getContent(), 'class="category-visual-image"');
 
         $this->assertGreaterThan(0, $categoryCards);
-        $this->assertSame($categoryCards * 4, $categoryImages);
+        $this->assertSame($categoryCards * 2, $categoryImages);
+
+        foreach ($categoryImageSets as $key => $imageSet) {
+            if ($key === 'prebuilt') {
+                continue;
+            }
+
+            foreach ($imageSet['images'] as $image) {
+                $this->assertFileExists(public_path($image['path']));
+                $response->assertSee(asset($image['path']));
+                $response->assertSee($image['source']);
+                $response->assertSee($image['license']);
+            }
+        }
     }
 }

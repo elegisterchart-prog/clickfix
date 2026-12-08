@@ -642,22 +642,18 @@ body .page-wrapper :is(.service-card, .summary-card, .component-card, .feature-c
     object-fit: cover;
     object-position: center;
     opacity: 0;
-    animation: category-image-cycle 16s ease-in-out infinite;
+    animation: category-image-cycle var(--category-image-cycle-duration, 16s) ease-in-out infinite;
 }
 
 @keyframes category-image-cycle {
     0%,
-    3% {
-        opacity: 0;
-    }
-
-    6%,
-    20% {
+    47%,
+    100% {
         opacity: 1;
     }
 
-    25%,
-    100% {
+    50%,
+    97% {
         opacity: 0;
     }
 }
@@ -706,6 +702,47 @@ body .page-wrapper :is(.service-card, .summary-card, .component-card, .feature-c
 
 .category-service-copy p {
     margin: 0;
+}
+
+.category-photo-credits {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+}
+
+.category-photo-credits summary {
+    width: fit-content;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.category-photo-credit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    padding-top: 16px;
+}
+
+.category-photo-credit-grid h3 {
+    margin: 0 0 8px;
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.category-photo-credit-grid ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-left: 18px;
+    font-size: 0.76rem;
+    line-height: 1.55;
+}
+
+.category-photo-credit-grid a {
+    color: #a7dfff;
+    text-underline-offset: 2px;
 }
 
 body .page-wrapper > .card > h2,

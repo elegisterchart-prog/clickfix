@@ -1,52 +1,7 @@
 ﻿@extends('layouts.app')
 
 @section('content')
-@php
-    $categoryImageSets = [
-        'cpu' => [
-            'images/welcome/slide-2.png',
-            'images/welcome/slide-1.jpg',
-            'images/welcome/slide-3.png',
-            'images/welcome/slide-4.jpg',
-        ],
-        'motherboard' => [
-            'images/welcome/slide-1.jpg',
-            'images/welcome/slide-4.jpg',
-            'images/welcome/slide-2.png',
-            'images/welcome/slide-3.png',
-        ],
-        'gpu' => [
-            'images/welcome/slide-3.png',
-            'images/welcome/slide-1.jpg',
-            'images/welcome/slide-2.png',
-            'images/welcome/slide-4.jpg',
-        ],
-        'ram' => [
-            'images/welcome/slide-4.jpg',
-            'images/welcome/slide-2.png',
-            'images/welcome/slide-3.png',
-            'images/welcome/slide-1.jpg',
-        ],
-        'storage' => [
-            'images/welcome/slide-2.png',
-            'images/welcome/slide-4.jpg',
-            'images/welcome/slide-1.jpg',
-            'images/welcome/slide-3.png',
-        ],
-        'psu' => [
-            'images/welcome/slide-1.jpg',
-            'images/welcome/slide-3.png',
-            'images/welcome/slide-4.jpg',
-            'images/welcome/slide-2.png',
-        ],
-        'prebuilt' => [
-            'images/welcome/slide-3.png',
-            'images/welcome/slide-1.jpg',
-            'images/welcome/slide-2.png',
-            'images/welcome/slide-4.jpg',
-        ],
-    ];
-@endphp
+@php $categoryImageSets = config('category_images'); @endphp
 
 <div class="card" style="margin-top: 24px;">
     <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
@@ -61,17 +16,17 @@
 
     <div class="service-grid">
         @foreach ($sections as $section)
-            @php $images = $categoryImageSets[$section['key']] ?? $categoryImageSets['prebuilt']; @endphp
+            @php $images = $categoryImageSets[$section['key']]['images'] ?? $categoryImageSets['prebuilt']['images']; @endphp
             <div class="service-card category-service-card">
                 <div class="category-visual" aria-hidden="true">
                     @foreach ($images as $imageIndex => $image)
                         <img
                             class="category-visual-image"
-                            src="{{ asset($image) }}"
+                            src="{{ asset($image['path']) }}"
                             alt=""
                             loading="lazy"
                             decoding="async"
-                            style="animation-delay: {{ $imageIndex * 4 }}s;"
+                            style="--category-image-cycle-duration: {{ count($images) * 4 }}s; animation-delay: {{ $imageIndex * 4 }}s;"
                         >
                     @endforeach
                     <div class="category-visual-overlay">
@@ -94,5 +49,25 @@
             <a href="{{ route('specs') }}" class="button-secondary">จัดสเป็คเอง</a>
         </div>
     </div>
+
+    <details class="category-photo-credits">
+        <summary>เครดิตภาพถ่ายและใบอนุญาต</summary>
+        <div class="category-photo-credit-grid">
+            @foreach ($sections as $section)
+                @php $imageSet = $categoryImageSets[$section['key']] ?? $categoryImageSets['prebuilt']; @endphp
+                <section>
+                    <h3>{{ $imageSet['title'] }}</h3>
+                    <ul>
+                        @foreach ($imageSet['images'] as $image)
+                            <li>
+                                <a href="{{ $image['source'] }}" target="_blank" rel="noopener noreferrer">{{ $image['title'] }}</a>
+                                <span> — {{ $image['author'] }} · <a href="{{ $image['license_url'] }}" target="_blank" rel="noopener noreferrer">{{ $image['license'] }}</a></span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endforeach
+        </div>
+    </details>
 </div>
 @endsection
