@@ -56,7 +56,7 @@
                     <ul>
                         @foreach ($repair->updates as $u)
                             <li style="margin-bottom:12px; padding:8px; border:1px solid #eef2ff; border-radius:6px;">
-                                <div style="font-weight:600;">@if($u->status) สถานะ: {{ $u->status }} @endif</div>
+                                <div style="font-weight:600;">@if($u->status) สถานะ: {{ $u->status_label }} @endif</div>
                                 <div style="font-size:0.95rem; color:#374151; margin-top:6px;">{{ $u->message ?? '-' }}</div>
                                 <div style="margin-top:6px;">
                                     @if ($u->attachments && count($u->attachments))
@@ -96,8 +96,8 @@
 
         <div style="width:320px;">
             <h3>การจัดการ (Admin)</h3>
-            <div>สถานะปัจจุบัน: <strong>{{ $repair->status }}</strong></div>
-            <div style="margin-top:8px;">สถานะเสนอราคา: <strong>{{ $repair->quote_status }}</strong></div>
+            <div>สถานะปัจจุบัน: <strong>{{ $repair->status_label }}</strong></div>
+            <div style="margin-top:8px;">สถานะเสนอราคา: <strong>{{ $repair->quote_status_label }}</strong></div>
             <div style="margin-top:12px;">
                 <form method="POST" action="{{ route('admin.repairs.quote', ['id' => $repair->id]) }}">
                     @csrf

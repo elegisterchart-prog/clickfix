@@ -53,7 +53,7 @@
                     <td>#{{ $r->id }}</td>
                     <td>{{ $r->name ?? ($r->user?->name ?? '-') }}</td>
                     <td>{{ $r->phone ?? '-' }}</td>
-                    <td>{{ $r->status }} / {{ $r->quote_status }}</td>
+                    <td>{{ $r->status_label }} / {{ $r->quote_status_label }}</td>
                     <td>{{ $r->assigned_to ?? '-' }}</td>
                     <td>
                         @php

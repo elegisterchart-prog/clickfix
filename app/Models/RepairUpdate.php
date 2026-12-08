@@ -19,6 +19,11 @@ class RepairUpdate extends Model
         'attachments' => 'array',
     ];
 
+    public function getStatusLabelAttribute(): string
+    {
+        return RepairRequest::statusLabelFor($this->status);
+    }
+
     public function repair()
     {
         return $this->belongsTo(RepairRequest::class, 'repair_request_id');

@@ -8,12 +8,12 @@
             <div style="margin-top:8px; color:#475569; line-height:1.7;">
                 <div><strong>ผู้แจ้ง:</strong> {{ $repair->name ?? ($repair->user?->name ?? '-') }}</div>
                 <div><strong>เบอร์:</strong> {{ $repair->phone ?? '-' }}</div>
-                <div><strong>สภาพปัจจุบัน:</strong> <span style="color:#0f172a; font-weight:700;">{{ ucfirst(str_replace('_', ' ', $repair->status)) }}</span></div>
+                <div><strong>สภาพปัจจุบัน:</strong> <span style="color:#0f172a; font-weight:700;">{{ $repair->status_label }}</span></div>
             </div>
         </div>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-            <div style="padding:12px 16px; border-radius:9999px; background:#eff6ff; color:#1d4ed8; font-weight:700;">{{ ucfirst(str_replace('_', ' ', $repair->status)) }}</div>
+            <div style="padding:12px 16px; border-radius:9999px; background:#eff6ff; color:#1d4ed8; font-weight:700;">{{ $repair->status_label }}</div>
             <form method="POST" action="{{ route('technician.logout') }}">
                 @csrf
                 <button class="button-secondary" type="submit">ออกจากระบบช่าง</button>
@@ -71,7 +71,7 @@
                         @foreach ($repair->updates as $update)
                             <div style="padding:16px; border:1px solid #dbeafe; border-radius:18px; background:#f8fafc;">
                                 <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start; flex-wrap:wrap;">
-                                    <div style="font-weight:700; color:#0f172a;">{{ $update->status ? ucfirst(str_replace('_', ' ', $update->status)) : 'อัปเดตล่าสุด' }}</div>
+                                    <div style="font-weight:700; color:#0f172a;">{{ $update->status ? $update->status_label : 'อัปเดตล่าสุด' }}</div>
                                     <div style="color:#475569; font-size:0.95rem;">{{ $update->created_at->format('Y-m-d H:i') }}</div>
                                 </div>
                                 <p style="margin:10px 0 0; color:#334155; line-height:1.7;">{{ $update->message ?? 'ไม่มีรายละเอียดเพิ่มเติม' }}</p>
@@ -118,7 +118,7 @@
                     <label>สถานะงาน</label>
                     <select name="status" style="width:100%;">
                         <option value="">ไม่เปลี่ยนสถานะ</option>
-                        <option value="confirmed">ยืนยันการซ่อม</option>
+                        <option value="confirmed">ระหว่างรอคิว</option>
                         <option value="in_progress">กำลังดำเนินการ</option>
                         <option value="closed">เสร็จสิ้น</option>
                     </select>

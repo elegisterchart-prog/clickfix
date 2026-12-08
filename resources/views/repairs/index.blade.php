@@ -27,16 +27,9 @@
                     </div>
                     <div style="text-align:right; min-width:160px;">
                         <div style="font-size:0.95rem; color:#64748b;">{{ $r->created_at->format('Y-m-d H:i') }}</div>
-                        <div style="margin-top:8px; font-weight:700; color:#111827;">
-                            {{ [
-                                'pending_quote' => 'ระหว่างรอคิว',
-                                'open' => 'ระหว่างรอคิว',
-                                'in_progress' => 'กำลังดำเนินการ',
-                                'closed' => 'เสร็จสิ้น',
-                            ][$r->status] ?? ucfirst(str_replace('_', ' ', $r->status)) }}
-                        </div>
+                        <div style="margin-top:8px; font-weight:700; color:#111827;">{{ $r->status_label }}</div>
                         @if(auth()->check() && auth()->user()->role === 'admin' && $r->quote_status !== 'accepted')
-                            <div style="font-size:0.85rem; color:#475569;">({{ $r->quote_status }})</div>
+                            <div style="font-size:0.85rem; color:#475569;">({{ $r->quote_status_label }})</div>
                         @endif
                     </div>
                 </div>

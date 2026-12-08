@@ -3,13 +3,7 @@
 @section('content')
 @php
     $items = $repairs->getCollection();
-    $statusCounts = $items->groupBy(fn ($repair) => strtolower($repair->status ?? 'pending'))->map->count();
-    $statusMap = [
-        'pending' => 'รอรับงาน',
-        'in_progress' => 'กำลังดำเนินการ',
-        'completed' => 'เสร็จสิ้น',
-        'closed' => 'ปิดงาน',
-    ];
+    $statusCounts = $items->groupBy(fn ($repair) => $repair->status_group)->map->count();
 @endphp
 
 <div class="technician-dashboard">
@@ -31,16 +25,16 @@
             <strong>{{ $repairs->total() }}</strong>
         </div>
         <div class="stat-card">
-            <span class="stat-label">รอรับงาน</span>
-            <strong>{{ $statusCounts['pending'] ?? 0 }}</strong>
+            <span class="stat-label">ระหว่างรอคิว</span>
+            <strong>{{ $statusCounts['waiting'] ?? 0 }}</strong>
         </div>
         <div class="stat-card">
             <span class="stat-label">กำลังดำเนินการ</span>
             <strong>{{ $statusCounts['in_progress'] ?? 0 }}</strong>
         </div>
         <div class="stat-card">
-            <span class="stat-label">เสร็จสิ้น/ปิดงาน</span>
-            <strong>{{ ($statusCounts['completed'] ?? 0) + ($statusCounts['closed'] ?? 0) }}</strong>
+            <span class="stat-label">เสร็จสิ้น</span>
+            <strong>{{ $statusCounts['completed'] ?? 0 }}</strong>
         </div>
     </section>
 
@@ -78,8 +72,8 @@
                                 <td>{{ $r->name ?? ($r->user?->name ?? '-') }}</td>
                                 <td>{{ $r->phone ?? '-' }}</td>
                                 <td>
-                                    <span class="status-pill {{ strtolower($r->status ?? 'pending') }}">
-                                        {{ $statusMap[strtolower($r->status ?? 'pending')] ?? ucfirst($r->status ?? 'pending') }}
+                                    <span class="status-pill {{ $r->status_group }}">
+                                        {{ $r->status_label }}
                                     </span>
                                 </td>
                                 <td>{{ $r->created_at?->format('Y-m-d H:i') ?? '-' }}</td>
@@ -288,7 +282,8 @@
         font-weight: 700;
         white-space: nowrap;
     }
-    .status-pill.pending {
+    .status-pill.pending,
+    .status-pill.waiting {
         background: #fef3c7;
         color: #92400e;
     }

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\RepairRequest;
+use App\Models\RepairUpdate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -57,6 +58,62 @@ class RepairStatusLabelsTest extends TestCase
             ->assertOk()
             ->assertSee("แจ้งซ่อม #{$completed->id}")
             ->assertDontSee("แจ้งซ่อม #{$waiting->id}");
+    }
+
+    public function test_status_labels_are_consistent_on_customer_admin_and_technician_pages(): void
+    {
+        $customer = User::factory()->create();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $technician = User::factory()->create(['role' => 'technician']);
+        $repair = $this->createRepair($customer, 'in_progress');
+        $repair->assigned_to = $technician->email;
+        $repair->quote_status = 'sent_to_customer';
+        $repair->save();
+
+        RepairUpdate::create([
+            'repair_request_id' => $repair->id,
+            'user_id' => $technician->id,
+            'status' => 'closed',
+            'message' => 'Repair complete',
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('repairs.show', ['id' => $repair->id]))
+            ->assertOk()
+            ->assertSee('กำลังดำเนินการ')
+            ->assertSee('เสร็จสิ้น')
+            ->assertSee('รอลูกค้ายืนยันใบเสนอราคา')
+            ->assertDontSee('in_progress')
+            ->assertDontSee('sent_to_customer');
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('กำลังดำเนินการ')
+            ->assertSee('รอลูกค้ายืนยันใบเสนอราคา')
+            ->assertDontSee('in_progress')
+            ->assertDontSee('sent_to_customer');
+
+        $this->actingAs($admin)
+            ->get(route('admin.repairs.show', ['id' => $repair->id]))
+            ->assertOk()
+            ->assertSee('กำลังดำเนินการ')
+            ->assertSee('เสร็จสิ้น')
+            ->assertDontSee('closed');
+
+        $this->actingAs($technician)
+            ->get(route('technician.dashboard'))
+            ->assertOk()
+            ->assertSee('กำลังดำเนินการ')
+            ->assertDontSee('>in_progress<', false);
+
+        $this->actingAs($technician)
+            ->get(route('technician.repair.show', ['id' => $repair->id]))
+            ->assertOk()
+            ->assertSee('กำลังดำเนินการ')
+            ->assertSee('เสร็จสิ้น')
+            ->assertDontSee('>in_progress<', false)
+            ->assertDontSee('>closed<', false);
     }
 
     private function createRepair(User $customer, string $status): RepairRequest

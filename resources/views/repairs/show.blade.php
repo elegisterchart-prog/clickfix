@@ -8,8 +8,8 @@
     <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:16px;">
         <div style="flex:1; min-width:220px; padding:16px; border:1px solid #e2e8f0; border-radius:16px; background:#f8fafc;">
             <div style="font-weight:700; margin-bottom:8px;">สถานะล่าสุด</div>
-            <div style="font-size:1.05rem; color:#111827;">{{ ucfirst(str_replace('_', ' ', $repair->status)) }}</div>
-            <div style="margin-top:6px; color:#475569;">สถานะเสนอราคา: {{ $repair->quote_status }}</div>
+            <div style="font-size:1.05rem; color:#111827;">{{ $repair->status_label }}</div>
+            <div style="margin-top:6px; color:#475569;">สถานะเสนอราคา: {{ $repair->quote_status_label }}</div>
             @if ($repair->quote_price !== null)
                 <div style="margin-top:6px; color:#475569;">ราคาเสนอ: {{ number_format($repair->quote_price, 2) }} บาท</div>
             @endif
@@ -18,7 +18,7 @@
             <div style="font-weight:700; margin-bottom:8px;">อัปเดตจากช่าง</div>
             @if ($repair->updates && $repair->updates->count())
                 @php $latestUpdate = $repair->updates->last(); @endphp
-                <div style="font-size:1rem; color:#111827;">{{ $latestUpdate->status ? ucfirst(str_replace('_', ' ', $latestUpdate->status)) : 'อัปเดตล่าสุด' }}</div>
+                <div style="font-size:1rem; color:#111827;">{{ $latestUpdate->status ? $latestUpdate->status_label : 'อัปเดตล่าสุด' }}</div>
                 <div style="margin-top:6px; color:#475569;">{{ $latestUpdate->message ?? 'ไม่มีรายละเอียดเพิ่มเติม' }}</div>
                 <div style="margin-top:10px; font-size:0.85rem; color:#475569;">โดย {{ $latestUpdate->user?->name ?? 'เจ้าหน้าที่' }} เมื่อ {{ $latestUpdate->created_at->format('Y-m-d H:i') }}</div>
             @else
@@ -44,7 +44,7 @@
 
             <h3 style="margin-top:16px;">สถานะการเสนอราคา</h3>
             <div style="background:#f1f5f9; padding:12px; border-radius:8px;">
-                <div>สถานะเสนอราคา: <strong>{{ $repair->quote_status }}</strong></div>
+                <div>สถานะเสนอราคา: <strong>{{ $repair->quote_status_label }}</strong></div>
                 <div>ราคาเสนอ: {{ $repair->quote_price !== null ? number_format($repair->quote_price, 2) . ' บาท' : 'ยังไม่มีการเสนอราคา' }}</div>
                 <div>ข้อความจากเจ้าหน้าที่: {{ $repair->quote_message ?? 'ไม่มีข้อความ' }}</div>
             </div>
@@ -89,7 +89,7 @@
                     <ul>
                         @foreach ($repair->updates as $u)
                             <li style="margin-bottom:12px; padding:8px; border:1px solid #eef2ff; border-radius:6px;">
-                                <div style="font-weight:600;">@if($u->status) สถานะ: {{ $u->status }} @endif</div>
+                                <div style="font-weight:600;">@if($u->status) สถานะ: {{ $u->status_label }} @endif</div>
                                 <div style="font-size:0.95rem; color:#374151; margin-top:6px;">{{ $u->message ?? '-' }}</div>
                                 <div style="margin-top:6px;">
                                     @if ($u->attachments && count($u->attachments))
