@@ -94,10 +94,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/repairs/{repairId}/updates/{updateId}/preview/{index}', [\App\Http\Controllers\RepairUpdateController::class, 'previewUpdateAttachment'])->name('repairs.update.preview');
     Route::get('/repairs/{repairId}/updates/{updateId}/download/{index}', [\App\Http\Controllers\RepairUpdateController::class, 'downloadUpdateAttachment'])->name('repairs.update.download');
 
-    // AI Chat (local LLM)
+    // AI Chat page
     Route::get('/ai/chat', [\App\Http\Controllers\AiChatController::class, 'show'])->name('ai.chat');
-    Route::post('/ai/chat/message', [\App\Http\Controllers\AiChatController::class, 'send'])->middleware('throttle:ai-chat')->name('ai.chat.message');
 });
+
+// Public AI chat endpoint; rate limited by user when signed in and IP for guests.
+Route::post('/ai/chat/message', [\App\Http\Controllers\AiChatController::class, 'send'])
+    ->middleware('throttle:ai-chat')
+    ->name('ai.chat.message');
 
 // Technician routes: require standard auth + technician role
 Route::post('/technician/logout', [\App\Http\Controllers\TechnicianController::class, 'logout'])->name('technician.logout');

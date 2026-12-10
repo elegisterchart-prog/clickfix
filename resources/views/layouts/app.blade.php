@@ -264,6 +264,9 @@
             </footer>
         @endunless
     </div>
+    @unless(request()->routeIs('welcome', 'ai.chat'))
+        @include('components.ai-chat-widget')
+    @endunless
 </body>
 </html>
 

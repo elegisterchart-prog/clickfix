@@ -40,7 +40,8 @@ class HomePageTest extends TestCase
             ->assertSee('ClickFix Test CPU')
             ->assertDontSee('Out of stock GPU')
             ->assertSee(route('login'))
-            ->assertSee('เข้าสู่ระบบเพื่อถาม')
+            ->assertSee('เปิดแชตผู้ช่วย')
+            ->assertSee('data-endpoint="' . route('ai.chat.message') . '"', false)
             ->assertDontSee('id="home-ai-form"', false);
     }
 
@@ -49,7 +50,7 @@ class HomePageTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('home'))
             ->assertOk()
-            ->assertSee('id="home-ai-form"', false)
+            ->assertSee('class="ai-chat-launcher"', false)
             ->assertSee(route('ai.chat.message'), false)
             ->assertSee('name="csrf-token"', false);
     }

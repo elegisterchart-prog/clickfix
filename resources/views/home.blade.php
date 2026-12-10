@@ -226,25 +226,8 @@
                 </div>
                 <div class="ai-status-pill"><span class="ai-status-dot"></span>ผู้ช่วยสินค้าและงานซ่อม</div>
             </div>
-
-            @auth
-                <div id="home-ai-chat" class="ai-home-chat" aria-live="polite" aria-busy="false">
-                    <div class="ai-bubble assistant">สวัสดี! ถามเกี่ยวกับชิ้นส่วนคอมพิวเตอร์ การจัดสเป็ค หรือการแจ้งซ่อมได้เลย</div>
-                </div>
-                <p id="home-ai-status" class="sr-only" role="status" aria-live="polite"></p>
-
-                <form id="home-ai-form" class="ai-home-form">
-                    @csrf
-                    <label class="sr-only" for="home-ai-input">ถามผู้ช่วย ClickFix</label>
-                    <input id="home-ai-input" class="ai-home-input" type="text" maxlength="5000" placeholder="พิมพ์คำถามของคุณ..." required>
-                    <button type="submit" class="button-primary" id="home-ai-send">ส่งคำถาม</button>
-                </form>
-            @else
-                <div class="ai-guest-prompt">
-                    <p>เข้าสู่ระบบเพื่อเริ่มสนทนากับผู้ช่วยเกี่ยวกับสินค้าและบริการซ่อม</p>
-                    <a href="{{ route('login') }}" class="button-primary">เข้าสู่ระบบเพื่อถาม</a>
-                </div>
-            @endauth
+            <p>สอบถามเรื่องฮาร์ดแวร์ ซอฟต์แวร์ ระบบปฏิบัติการ และการแก้ปัญหาคอมพิวเตอร์เบื้องต้นได้จากทุกหน้า</p>
+            <button type="button" class="button-primary" data-open-ai-chat>เปิดแชตผู้ช่วย</button>
         </div>
     </section>
 
@@ -271,93 +254,4 @@
         </div>
     </section>
 </main>
-
-<script>
-(function () {
-    const chatBox = document.getElementById('home-ai-chat');
-    const form = document.getElementById('home-ai-form');
-    const input = document.getElementById('home-ai-input');
-    const sendBtn = document.getElementById('home-ai-send');
-    const status = document.getElementById('home-ai-status');
-    if (!chatBox || !form || !input || !sendBtn || !status) return;
-
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-    let loadingBubble = null;
-
-    function addBubble(text, role) {
-        const bubble = document.createElement('div');
-        bubble.className = 'ai-bubble ' + role;
-        bubble.textContent = text;
-        chatBox.appendChild(bubble);
-        chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function setLoading(isLoading) {
-        sendBtn.disabled = isLoading;
-        sendBtn.setAttribute('aria-busy', String(isLoading));
-        chatBox.setAttribute('aria-busy', String(isLoading));
-        sendBtn.textContent = isLoading ? 'กำลังตอบ...' : 'ส่งคำถาม';
-        status.textContent = isLoading ? 'กำลังรอคำตอบจากผู้ช่วย' : '';
-
-        if (isLoading) {
-            loadingBubble = document.createElement('div');
-            loadingBubble.className = 'ai-bubble assistant ai-loading-skeleton';
-            loadingBubble.setAttribute('aria-hidden', 'true');
-
-            for (let index = 0; index < 3; index++) {
-                const line = document.createElement('span');
-                line.className = 'loading-skeleton-line';
-                loadingBubble.appendChild(line);
-            }
-
-            chatBox.appendChild(loadingBubble);
-            chatBox.scrollTop = chatBox.scrollHeight;
-        } else {
-            loadingBubble?.remove();
-            loadingBubble = null;
-        }
-    }
-
-    form.addEventListener('submit', function (event) {
-        event.preventDefault();
-        if (sendBtn.disabled) return;
-
-        const message = input.value.trim();
-        if (!message) return;
-
-        addBubble(message, 'user');
-        input.value = '';
-        setLoading(true);
-
-        fetch('{{ route('ai.chat.message') }}', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrfToken,
-                'X-XSRF-TOKEN': csrfToken,
-            },
-            body: JSON.stringify({ message: message })
-        })
-        .then(async response => {
-            const data = await response.json().catch(() => ({}));
-            if (!response.ok) {
-                throw new Error(data.reply || 'บริการไม่พร้อมใช้งาน (HTTP ' + response.status + ')');
-            }
-            return data;
-        })
-        .then(data => {
-            addBubble((data && data.reply) ? data.reply : 'ขออภัย ไม่มีคำตอบจากระบบ', 'assistant');
-        })
-        .catch(() => {
-            addBubble('ขออภัย ระบบผู้ช่วยยังไม่พร้อมใช้งาน กรุณาลองอีกครั้งภายหลัง', 'assistant');
-        })
-        .finally(() => {
-            setLoading(false);
-            input.focus();
-        });
-    });
-})();
-</script>
 @endsection
