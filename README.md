@@ -130,9 +130,9 @@ Admins can upload JPG, PNG, or WebP product images up to 10 MB; HEIC is not supp
 The floating chat widget uses the Laravel endpoint at `/ai/chat/message`; the LLM API key is sent only from the server and must never be added to browser code. Set `LLM_API_URL`, `LLM_MODEL`, and `LLM_API_KEY` in the server environment (or the deployment platform's secret variables) to an OpenAI-compatible chat-completions endpoint and model. For example:
 
 ```dotenv
-LLM_API_URL=https://api.openai.com/v1/chat/completions
+LLM_API_URL=https://openrouter.ai/api/v1/chat/completions
 LLM_API_KEY=your-server-side-secret
-LLM_MODEL=gpt-4o-mini
+LLM_MODEL=google/gemma-3-12b-it
 ```
 
 Keep the endpoint reachable from the PHP application. For local setup, install dependencies with `composer install`, copy `.env.example` to `.env`, configure the database and LLM values, then run `php artisan key:generate`, `php artisan migrate`, and `php artisan serve`. The public endpoint is rate-limited; adjust the `ai-chat` limiter in `AppServiceProvider` if the expected traffic requires a different limit.

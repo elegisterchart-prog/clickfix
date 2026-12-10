@@ -17,7 +17,7 @@ return [
 
     'llm_api_url' => env('LLM_API_URL', ''),
     'llm_api_key' => env('LLM_API_KEY', ''),
-    'llm_model' => env('LLM_MODEL', 'gpt-4o-mini'),
+    'llm_model' => env('LLM_MODEL', 'google/gemma-3-12b-it'),
 
     /*
     |--------------------------------------------------------------------------
