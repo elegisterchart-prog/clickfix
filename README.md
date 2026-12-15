@@ -127,15 +127,30 @@ Admins can upload JPG, PNG, or WebP product images up to 10 MB; HEIC is not supp
 
 ### Website AI chat
 
-The floating chat widget uses the Laravel endpoint at `/ai/chat/message`; the LLM API key is sent only from the server and must never be added to browser code. Set `LLM_API_URL`, `LLM_MODEL`, and `LLM_API_KEY` in the server environment (or the deployment platform's secret variables) to an OpenAI-compatible chat-completions endpoint and model. For example:
+The floating chat widget uses the Laravel endpoint at `/ai/chat/message`; the LLM API key is sent only from the server and must never be added to browser code. Set `LLM_API_URL`, `LLM_MODEL`, and `LLM_API_KEY` in the server environment (or the deployment platform's secret variables) to your own model server and model identifier. For an OpenAI-compatible server:
 
 ```dotenv
-LLM_API_URL=https://openrouter.ai/api/v1/chat/completions
+LLM_API_URL=https://your-model-host.example/v1/chat/completions
 LLM_API_KEY=your-server-side-secret
-LLM_MODEL=google/gemma-3-12b-it
+LLM_MODEL=your-custom-model-id
 ```
 
-Keep the endpoint reachable from the PHP application. For local setup, install dependencies with `composer install`, copy `.env.example` to `.env`, configure the database and LLM values, then run `php artisan key:generate`, `php artisan migrate`, and `php artisan serve`. The public endpoint is rate-limited; adjust the `ai-chat` limiter in `AppServiceProvider` if the expected traffic requires a different limit.
+For an Ollama server, use its chat endpoint and the name of the model you created:
+
+```dotenv
+LLM_API_URL=http://127.0.0.1:11434/api/chat
+LLM_MODEL=your-local-model-name
+```
+
+For the included Docker setup, Ollama is available to the app container at `http://ollama:11434/api/chat`. Start both services with `docker compose up -d --build`, then create the custom model once inside the Ollama container:
+
+```bash
+docker compose exec ollama ollama pull llama3.2:latest
+docker compose cp ollama/Modelfile.clickfix ollama:/tmp/Modelfile.clickfix
+docker compose exec ollama ollama create clickfix-assistant -f /tmp/Modelfile.clickfix
+```
+
+The app sends the configured model identifier as-is and does not switch to a provider-recommended model. Ensure your model server is reachable from PHP; `127.0.0.1` only works when Ollama runs in the same host/network namespace. For local setup, install dependencies with `composer install`, copy `.env.example` to `.env`, configure the database and LLM values, then run `php artisan key:generate`, `php artisan migrate`, and `php artisan serve`. The public endpoint is rate-limited; adjust the `ai-chat` limiter in `AppServiceProvider` if the expected traffic requires a different limit.
 
 ### Required environment variables
 

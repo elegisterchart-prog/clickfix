@@ -1,0 +1,41 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8020:80"
+    env_file:
+      - .env
+    environment:
+      APP_ENV: local
+      LLM_API_URL: http://ollama:11434/api/chat
+      LLM_MODEL: clickfix-assistant
+    depends_on:
+      - ollama
+    volumes:
+      - ./:/var/www/html
+      - /var/www/html/vendor
+
+  ollama-init:
+    image: ollama/ollama:latest
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    volumes:
+      - ./ollama/Modelfile.clickfix:/tmp/Modelfile.clickfix:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "ollama pull llama3.2:latest && ollama create clickfix-assistant -f /tmp/Modelfile.clickfix"
+
+volumes:
+  ollama_data:

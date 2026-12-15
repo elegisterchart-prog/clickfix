@@ -45,6 +45,7 @@ class AiChatWidgetTest extends TestCase
                 && $messages[1]['content'] === 'คอมเปิดติดแล้วดับ'
                 && $messages[2]['role'] === 'assistant'
                 && $messages[3]['content'] === 'เครื่องดับเอง'
+                && $request->data()['model'] === 'test-model'
                 && $request->header('Authorization') === ['Bearer server-side-test-key'];
         });
     }
@@ -59,6 +60,57 @@ class AiChatWidgetTest extends TestCase
         ])->assertUnprocessable();
 
         $this->assertArrayHasKey('history.0.role', $response->json('errors'));
+    }
+
+    public function test_provider_error_does_not_override_the_custom_model(): void
+    {
+        Http::fakeSequence('https://llm.example/v1/chat/completions')
+            ->push([
+                'error' => [
+                    'message' => 'This model is unavailable for free. The paid version is available now - use this slug instead: google/gemma-3-12b-it',
+                ],
+            ], 404);
+        config([
+            'app.llm_api_url' => 'https://llm.example/v1/chat/completions',
+            'app.llm_model' => 'my-custom-model',
+            'app.llm_api_key' => 'server-side-test-key',
+        ]);
+
+        $this->postJson(route('ai.chat.message'), ['message' => 'คอมเปิดไม่ติด'])
+            ->assertStatus(502)
+            ->assertJsonPath('reply', 'LLM provider error: This model is unavailable for free. The paid version is available now - use this slug instead: google/gemma-3-12b-it');
+
+        Http::assertSentCount(1);
+        Http::assertSent(fn (ClientRequest $request): bool =>
+            $request->data()['model'] === 'my-custom-model'
+        );
+    }
+
+    public function test_ollama_chat_payload_uses_custom_clickfix_model(): void
+    {
+        Http::fake([
+            'http://ollama:11434/api/chat' => Http::response([
+                'message' => ['role' => 'assistant', 'content' => 'กรุณาแจ้งรุ่นระบบปฏิบัติการและอาการครับ'],
+            ]),
+        ]);
+        config([
+            'app.llm_api_url' => 'http://ollama:11434/api/chat',
+            'app.llm_model' => 'clickfix-assistant',
+            'app.llm_api_key' => '',
+        ]);
+
+        $this->postJson(route('ai.chat.message'), ['message' => 'คอมมีปัญหา'])
+            ->assertOk()
+            ->assertJsonPath('reply', 'กรุณาแจ้งรุ่นระบบปฏิบัติการและอาการครับ');
+
+        Http::assertSent(function (ClientRequest $request): bool {
+            $payload = $request->data();
+
+            return $payload['model'] === 'clickfix-assistant'
+                && $payload['stream'] === false
+                && $payload['messages'][0]['role'] === 'system'
+                && $payload['messages'][1]['role'] === 'user';
+        });
     }
 
     public function test_home_page_includes_the_public_chat_widget(): void
