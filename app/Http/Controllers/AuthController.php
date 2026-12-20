@@ -132,10 +132,52 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        $query = Product::where('category', $section)->orderBy('name');
+        $query = Product::where('category', $section);
         $vendor = request()->query('vendor');
         if ($section === 'prebuilt' && $vendor) {
             $query->whereRaw('LOWER(name) LIKE ?', ['%' . strtolower($vendor) . '%']);
+        }
+
+        $search = trim((string) request()->query('search', ''));
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search) {
+                $builder->where('name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('sku', 'LIKE', '%' . $search . '%')
+                    ->orWhere('details', 'LIKE', '%' . $search . '%');
+            });
+        }
+
+        if (request()->boolean('in_stock')) {
+            $query->where('stock', '>', 0);
+        }
+
+        $minPrice = request()->query('min_price');
+        $maxPrice = request()->query('max_price');
+        if (is_numeric($minPrice)) {
+            $query->where('price', '>=', (float) $minPrice);
+        }
+        if (is_numeric($maxPrice)) {
+            $query->where('price', '<=', (float) $maxPrice);
+        }
+
+        $brands = array_filter((array) request()->query('brands', []));
+        if ($brands) {
+            $query->where(function ($builder) use ($brands) {
+                foreach ($brands as $brand) {
+                    $builder->orWhere('name', 'LIKE', '%' . $brand . '%');
+                }
+            });
+        }
+
+        $sort = request()->query('sort', 'recommended');
+        if ($sort === 'price_low') {
+            $query->orderBy('price')->orderBy('name');
+        } elseif ($sort === 'price_high') {
+            $query->orderByDesc('price')->orderBy('name');
+        } elseif ($sort === 'name') {
+            $query->orderBy('name');
+        } else {
+            $query->orderByDesc('stock')->orderBy('name');
         }
 
         $products = $query->get();
