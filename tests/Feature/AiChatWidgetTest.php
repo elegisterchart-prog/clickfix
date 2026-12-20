@@ -11,6 +11,15 @@ class AiChatWidgetTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $_ENV['LLM_PROVIDER'] = '';
+        $_SERVER['LLM_PROVIDER'] = '';
+        $_ENV['OLLAMA_API_URL'] = '';
+        $_SERVER['OLLAMA_API_URL'] = '';
+    }
+
     public function test_guest_can_use_widget_and_llm_receives_system_prompt_and_context(): void
     {
         Http::fake([
@@ -88,6 +97,11 @@ class AiChatWidgetTest extends TestCase
 
     public function test_ollama_chat_payload_uses_custom_clickfix_model(): void
     {
+        $_ENV['LLM_PROVIDER'] = 'ollama';
+        $_SERVER['LLM_PROVIDER'] = 'ollama';
+        $_ENV['OLLAMA_API_URL'] = 'http://ollama:11434/api/chat';
+        $_SERVER['OLLAMA_API_URL'] = 'http://ollama:11434/api/chat';
+
         Http::fake([
             'http://ollama:11434/api/chat' => Http::response([
                 'message' => ['role' => 'assistant', 'content' => 'กรุณาแจ้งรุ่นระบบปฏิบัติการและอาการครับ'],
@@ -111,6 +125,34 @@ class AiChatWidgetTest extends TestCase
                 && $payload['messages'][0]['role'] === 'system'
                 && $payload['messages'][1]['role'] === 'user';
         });
+    }
+
+    public function test_ollama_provider_mode_ignores_old_third_party_endpoint(): void
+    {
+        $_ENV['LLM_PROVIDER'] = 'ollama';
+        $_SERVER['LLM_PROVIDER'] = 'ollama';
+        $_ENV['OLLAMA_API_URL'] = 'http://ollama:11434/api/chat';
+        $_SERVER['OLLAMA_API_URL'] = 'http://ollama:11434/api/chat';
+        config([
+            'app.llm_api_url' => 'https://old-provider.example/v1/chat/completions',
+        ]);
+
+        $controller = new class extends \App\Http\Controllers\AiChatController
+        {
+            public function urlsForTest(): array
+            {
+                return $this->candidateLlmUrls();
+            }
+        };
+
+        $this->assertSame(
+            ['http://ollama:11434/api/chat'],
+            $controller->urlsForTest()
+        );
+
+        putenv('LLM_PROVIDER');
+        putenv('OLLAMA_API_URL');
+        putenv('LLM_API_URL');
     }
 
     public function test_home_page_includes_the_public_chat_widget(): void

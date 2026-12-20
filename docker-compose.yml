@@ -17,6 +17,8 @@ services:
       - .env
     environment:
       APP_ENV: local
+      LLM_PROVIDER: ollama
+      OLLAMA_API_URL: http://ollama:11434/api/chat
       LLM_API_URL: http://ollama:11434/api/chat
       LLM_MODEL: clickfix-assistant
     depends_on:

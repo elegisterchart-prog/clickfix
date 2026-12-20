@@ -168,11 +168,24 @@ class AiChatController extends Controller
 
     protected function candidateLlmUrls(): array
     {
-        $configured = trim((string) config('app.llm_api_url', env('LLM_API_URL', '')));
+        $provider = strtolower(trim((string) env('LLM_PROVIDER', '')));
+        $configured = $provider === 'ollama'
+            ? trim((string) env('OLLAMA_API_URL', env('LLM_API_URL', '')))
+            : trim((string) config('app.llm_api_url', env('LLM_API_URL', '')));
         $urls = [];
 
         if ($configured !== '') {
             $urls[] = rtrim($configured, '/');
+        }
+
+        if ($provider === 'ollama' && $configured === '') {
+            $urls[] = env('APP_ENV') === 'production'
+                ? 'http://ollama:11434/api/chat'
+                : 'http://127.0.0.1:11434/api/chat';
+        }
+
+        if ($provider === 'ollama') {
+            return array_values(array_unique($urls));
         }
 
         // In production we prefer an explicit configured URL only. Local loopback

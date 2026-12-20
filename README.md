@@ -138,6 +138,7 @@ LLM_MODEL=your-custom-model-id
 For an Ollama server, use its chat endpoint and the name of the model you created:
 
 ```dotenv
+LLM_PROVIDER=ollama
 LLM_API_URL=http://127.0.0.1:11434/api/chat
 LLM_MODEL=your-local-model-name
 ```

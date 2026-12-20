@@ -5,6 +5,8 @@
     <a href="{{ route('repairs.index') }}" class="button-secondary" style="margin-bottom:12px; display:inline-block;">ย้อนกลับ</a>
     <h2>รายละเอียดแจ้งซ่อม #{{ $repair->id }}</h2>
 
+    @include('components.repair-status-progress', ['repair' => $repair])
+
     <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:16px;">
         <div style="flex:1; min-width:220px; padding:16px; border:1px solid #e2e8f0; border-radius:16px; background:#f8fafc;">
             <div style="font-weight:700; margin-bottom:8px;">สถานะล่าสุด</div>

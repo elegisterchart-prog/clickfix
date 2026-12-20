@@ -43,6 +43,7 @@
                     </div>
                     <div style="padding:8px 14px; border-radius:9999px; background:#eff6ff; color:#1d4ed8; font-weight:700; white-space:nowrap;">ดูรายละเอียด</div>
                 </div>
+                @include('components.repair-status-progress', ['repair' => $r, 'compact' => true])
             </a>
         @endforeach
     </div>

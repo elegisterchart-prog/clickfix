@@ -27,6 +27,9 @@ class RepairStatusLabelsTest extends TestCase
             ->assertSee('ระหว่างรอคิว')
             ->assertSee('กำลังดำเนินการ')
             ->assertSee('เสร็จสิ้น')
+            ->assertSee('repair-progress', false)
+            ->assertSee('role="progressbar"', false)
+            ->assertSee('--progress:', false)
             ->assertDontSee('pending_quote')
             ->assertDontSee('In Progress')
             ->assertDontSee('Closed');
