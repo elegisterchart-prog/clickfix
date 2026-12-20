@@ -299,6 +299,8 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'product_id' => ['required'],
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:99'],
+            'buy_now' => ['nullable', 'boolean'],
         ]);
 
         $product = Product::where('id', $validated['product_id'])
@@ -313,21 +315,33 @@ class AuthController extends Controller
             return back()->with('status', 'สินค้าหมดสต็อก');
         }
 
+        $quantity = (int) ($validated['quantity'] ?? 1);
+        if ($quantity > (int) $product->stock) {
+            return back()->with('status', 'จำนวนที่เลือกเกินสินค้าคงเหลือ');
+        }
+
         $items = $request->session()->get('cart.items', []);
+        $components = [];
+        for ($index = 0; $index < $quantity; $index++) {
+            $components[] = [
+                'section' => Product::categories()[$product->category] ?? ucfirst($product->category),
+                'option' => $product->toArray(),
+            ];
+        }
+
         $items[] = [
             'id' => uniqid('cart_', true),
             'name' => $product->name,
-            'components' => [
-                [
-                    'section' => Product::categories()[$product->category] ?? ucfirst($product->category),
-                    'option' => $product->toArray(),
-                ],
-            ],
-            'total' => $product->price,
+            'quantity' => $quantity,
+            'components' => $components,
+            'total' => (float) $product->price * $quantity,
             'created_at' => now()->format('Y-m-d H:i'),
         ];
 
         $request->session()->put('cart.items', $items);
+        if ($request->boolean('buy_now')) {
+            return redirect()->route('cart')->with('status', 'เพิ่มสินค้าก่อนชำระเงินเรียบร้อยแล้ว');
+        }
         return back()->with('status', 'เพิ่มสินค้าในตะกร้าเรียบร้อยแล้ว');
     }
 
