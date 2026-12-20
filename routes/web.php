@@ -65,6 +65,8 @@ Route::middleware('auth')->group(function () {
     // direct vendor pages for prebuilt sets
     Route::get('/products/prebuilt/{vendor}', [AuthController::class, 'showPrebuiltVendor'])->name('products.prebuilt.vendor');
     Route::post('/cart/add-product', [AuthController::class, 'addProductToCart'])->name('cart.add.product');
+    Route::post('/products/{id}/wishlist', [AuthController::class, 'toggleWishlist'])->name('products.wishlist');
+    Route::post('/products/{id}/compare', [AuthController::class, 'toggleCompare'])->name('products.compare');
     Route::get('/specs', [AuthController::class, 'redirectToFirstSpec'])->name('specs');
     Route::get('/specs/summary', [AuthController::class, 'showSpecSummary'])->name('specs.summary');
     Route::get('/specs/{section}', [AuthController::class, 'showSpecs'])->name('specs.section');

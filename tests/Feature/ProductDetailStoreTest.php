@@ -58,6 +58,34 @@ class ProductDetailStoreTest extends TestCase
         $this->assertCount(2, $items[0]['components']);
     }
 
+    public function test_wishlist_and_compare_actions_store_selected_products(): void
+    {
+        $customer = User::factory()->create();
+        $product = Product::create([
+            'name' => 'AMD Ryzen 5 7600',
+            'sku' => 'AMD-7600',
+            'category' => 'cpu',
+            'price' => 8000,
+            'stock' => 3,
+        ]);
+
+        $this->actingAs($customer)
+            ->post(route('products.wishlist', ['id' => $product->id]))
+            ->assertRedirect()
+            ->assertSessionHas('wishlist.product_ids', [(string) $product->id]);
+
+        $this->actingAs($customer)
+            ->post(route('products.compare', ['id' => $product->id]))
+            ->assertRedirect()
+            ->assertSessionHas('compare.product_ids', [(string) $product->id]);
+
+        $this->actingAs($customer)
+            ->get(route('products.item', ['id' => $product->id]))
+            ->assertOk()
+            ->assertSee('ในรายการโปรด')
+            ->assertSee('ในรายการเปรียบเทียบ');
+    }
+
     public function test_cart_rejects_quantity_above_stock(): void
     {
         $customer = User::factory()->create();

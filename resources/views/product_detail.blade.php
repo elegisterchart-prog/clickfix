@@ -6,6 +6,10 @@
         ? \Illuminate\Support\Facades\Storage::disk('public')->url($item['image_path'])
         : null;
     $stock = (int) ($item['stock'] ?? 0);
+    $wishlistIds = (array) session('wishlist.product_ids', []);
+    $compareIds = (array) session('compare.product_ids', []);
+    $isWishlisted = in_array((string) $item['id'], $wishlistIds, true);
+    $isCompared = in_array((string) $item['id'], $compareIds, true);
     $specKeys = [
         'socket' => 'Socket',
         'cores' => 'จำนวนคอร์',
@@ -61,6 +65,10 @@
     .product-actions .button-secondary { width: 100%; border: 1px solid rgba(99,216,255,.26); background: rgba(99,216,255,.06); color: #63d8ff; }
     .product-actions .button-primary { border: 0; background: linear-gradient(135deg, #63d8ff, #36a8d8); color: #07121d; }
     .product-detail-tools { display: flex; gap: 14px; margin-top: 14px; color: #93a7be; font-size: .82rem; }
+    .product-detail-tools form { margin: 0; }
+    .product-detail-tool { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; border: 1px solid transparent; background: transparent; color: #93a7be; font: inherit; cursor: pointer; }
+    .product-detail-tool:hover, .product-detail-tool.is-active { color: #63d8ff; }
+    .product-detail-tool.is-active { border-color: rgba(99,216,255,.18); border-radius: 999px; padding: 0 10px; background: rgba(99,216,255,.08); }
     @media (max-width: 900px) { .product-detail-page { grid-template-columns: 1fr; } .product-main-image, .product-main-image img { min-height: 360px; height: 360px; } }
     @media (max-width: 560px) { .product-detail-page { padding: 14px; } .product-gallery { grid-template-columns: 58px minmax(0,1fr); } .product-thumbnail { height: 58px; } .product-main-image, .product-main-image img { min-height: 280px; height: 280px; } .product-purchase-meta { grid-template-columns: 1fr; } .product-actions { grid-template-columns: 1fr; } }
 </style>
@@ -141,9 +149,19 @@
             </form>
 
             <div class="product-detail-tools">
-                <span>แชร์สินค้า</span>
-                <span>เพิ่มลงรายการโปรด</span>
-                <span>เปรียบเทียบ</span>
+                <button type="button" class="product-detail-tool" id="share-product" data-share-title="{{ $item['name'] }}" data-share-url="{{ url()->current() }}">แชร์สินค้า</button>
+                <form method="POST" action="{{ route('products.wishlist', ['id' => $item['id']]) }}">
+                    @csrf
+                    <button type="submit" class="product-detail-tool {{ $isWishlisted ? 'is-active' : '' }}">
+                        {{ $isWishlisted ? '♥ ในรายการโปรด' : '♡ เพิ่มลงรายการโปรด' }}
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('products.compare', ['id' => $item['id']]) }}">
+                    @csrf
+                    <button type="submit" class="product-detail-tool {{ $isCompared ? 'is-active' : '' }}">
+                        {{ $isCompared ? '✓ ในรายการเปรียบเทียบ' : '⇄ เปรียบเทียบ' }}
+                    </button>
+                </form>
             </div>
         </div>
     </div>
@@ -172,6 +190,31 @@
             button.classList.add('is-active');
             if (mainImage) mainImage.src = button.dataset.image;
         });
+    });
+
+    document.getElementById('share-product')?.addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        const shareData = {
+            title: button.dataset.shareTitle,
+            url: button.dataset.shareUrl,
+        };
+
+        if (navigator.share) {
+            try {
+                await navigator.share(shareData);
+                return;
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+            }
+        }
+
+        try {
+            await navigator.clipboard.writeText(shareData.url);
+            button.textContent = 'คัดลอกลิงก์แล้ว';
+            window.setTimeout(() => { button.textContent = 'แชร์สินค้า'; }, 1800);
+        } catch {
+            window.prompt('คัดลอกลิงก์สินค้า', shareData.url);
+        }
     });
 })();
 </script>

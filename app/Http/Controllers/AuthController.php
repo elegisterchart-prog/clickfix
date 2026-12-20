@@ -345,6 +345,53 @@ class AuthController extends Controller
         return back()->with('status', 'เพิ่มสินค้าในตะกร้าเรียบร้อยแล้ว');
     }
 
+    public function toggleWishlist(Request $request, string $id)
+    {
+        $product = Product::where('id', $id)->orWhere('sku', $id)->first();
+        if (! $product) {
+            return back()->with('status', 'ไม่พบสินค้าที่ต้องการ');
+        }
+
+        $wishlist = $request->session()->get('wishlist.product_ids', []);
+        $productId = (string) $product->id;
+
+        if (in_array($productId, $wishlist, true)) {
+            $wishlist = array_values(array_diff($wishlist, [$productId]));
+            $status = 'ลบออกจากรายการโปรดแล้ว';
+        } else {
+            $wishlist[] = $productId;
+            $status = 'เพิ่มลงรายการโปรดแล้ว';
+        }
+
+        $request->session()->put('wishlist.product_ids', array_values(array_unique($wishlist)));
+        return back()->with('status', $status);
+    }
+
+    public function toggleCompare(Request $request, string $id)
+    {
+        $product = Product::where('id', $id)->orWhere('sku', $id)->first();
+        if (! $product) {
+            return back()->with('status', 'ไม่พบสินค้าที่ต้องการเปรียบเทียบ');
+        }
+
+        $compare = $request->session()->get('compare.product_ids', []);
+        $productId = (string) $product->id;
+
+        if (in_array($productId, $compare, true)) {
+            $compare = array_values(array_diff($compare, [$productId]));
+            $status = 'ลบออกจากรายการเปรียบเทียบแล้ว';
+        } else {
+            if (count($compare) >= 4) {
+                return back()->with('status', 'เปรียบเทียบได้สูงสุด 4 รายการ');
+            }
+            $compare[] = $productId;
+            $status = 'เพิ่มลงรายการเปรียบเทียบแล้ว';
+        }
+
+        $request->session()->put('compare.product_ids', array_values(array_unique($compare)));
+        return back()->with('status', $status);
+    }
+
     public function showCart(Request $request)
     {
         $items = $request->session()->get('cart.items', []);
