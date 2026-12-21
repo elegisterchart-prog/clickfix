@@ -1,6 +1,25 @@
 @extends('layouts.app')
 
 @section('content')
+<style>
+    .payment-qr-panel {
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:18px;
+        padding:18px;
+        border:1px solid rgba(145,188,229,.16);
+        border-radius:18px;
+        background:linear-gradient(155deg,rgba(20,34,53,.98),rgba(11,20,32,.98));
+    }
+    .payment-qr-panel h2 { color:#eef6ff; }
+    .payment-qr-image svg { display:block;width:100%;height:auto; }
+    .payment-qr-image img { display:block;width:100%;height:auto; }
+    @media (max-width:600px) {
+        .payment-qr-panel { align-items:flex-start;flex-direction:column; }
+        .payment-qr-image { width:min(220px,100%) !important; }
+    }
+</style>
 <div class="card">
     <p class="section-heading">ตะกร้าสินค้า</p>
     <p class="spec-summary">ดูรายการสเป็คที่คุณเพิ่มในตะกร้าและลบรายการที่ไม่ต้องการได้</p>
@@ -49,6 +68,20 @@
                 <button type="submit" class="button-secondary">ล้างตะกร้า</button>
             </form>
         </div>
+
+        @if (! empty($promptPaySvg))
+            <div class="payment-qr-panel" style="margin-top:18px;">
+                <div>
+                    <span style="color:#63d8ff;font-weight:800;">PromptPay</span>
+                    <h2 style="margin:6px 0;">สแกนเพื่อชำระเงิน</h2>
+                    <div style="font-size:1.6rem;font-weight:900;color:#73e5b3;">{{ number_format($total, 2) }} บาท</div>
+                    <p style="color:#a7b5c8;">เปิดแอปธนาคาร เลือกสแกน QR และตรวจยอดให้ตรงก่อนยืนยัน</p>
+                </div>
+                <div class="payment-qr-image" style="width:220px;max-width:100%;padding:12px;border-radius:16px;background:#fff;">
+                    <img src="{{ $promptPaySvg }}" alt="QR PromptPay ยอด {{ number_format($total, 2) }} บาท">
+                </div>
+            </div>
+        @endif
     @else
         <div class="alert">ไม่มีรายการในตะกร้า</div>
         <a href="{{ route('products.category', ['section' => $sections[0]['key']]) }}" class="button-primary">เลือกสินค้าเริ่มต้น</a>

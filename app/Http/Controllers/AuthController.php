@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Warranty;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Support\PromptPayQr;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -249,7 +250,20 @@ class AuthController extends Controller
             abort(403);
         }
 
-        return view('orders.show', ['order' => $order]);
+        $promptPaySvg = null;
+        try {
+            $promptPaySvg = PromptPayQr::generateSvg(
+                (string) config('payment.promptpay_id'),
+                (float) $order->total
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return view('orders.show', [
+            'order' => $order,
+            'promptPaySvg' => $promptPaySvg,
+        ]);
     }
 
     public function cancelOrder(Request $request, $id)
@@ -397,6 +411,17 @@ class AuthController extends Controller
         $items = $request->session()->get('cart.items', []);
         $total = array_reduce($items, function($carry, $item) { return $carry + ($item['total'] ?? 0); }, 0);
         $sections = $this->applyCurrentStockToSections($this->specSections());
+        $promptPaySvg = null;
+        if ($total > 0) {
+            try {
+                $promptPaySvg = PromptPayQr::generateSvg(
+                    (string) config('payment.promptpay_id'),
+                    (float) $total
+                );
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
 
         // load recent orders for current user to show in cart page
         $orders = [];
@@ -409,7 +434,13 @@ class AuthController extends Controller
             })->orderBy('created_at', 'desc')->limit(6)->get();
         }
 
-        return view('cart', ['items' => $items, 'total' => $total, 'sections' => $sections, 'orders' => $orders]);
+        return view('cart', [
+            'items' => $items,
+            'total' => $total,
+            'sections' => $sections,
+            'orders' => $orders,
+            'promptPaySvg' => $promptPaySvg,
+        ]);
     }
 
     public function addToCart(Request $request)
@@ -552,7 +583,8 @@ class AuthController extends Controller
 
         $request->session()->forget('cart.items');
 
-        return redirect()->route('cart')->with('status', 'สั่งซื้อและชำระเงินเรียบร้อยแล้ว');
+        return redirect()->route('orders.show', ['id' => $order->id])
+            ->with('status', 'สร้างคำสั่งซื้อแล้ว กรุณาสแกน QR เพื่อชำระเงิน');
     }
 
         public function showSpecSummary()

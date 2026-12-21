@@ -86,6 +86,49 @@ class ProductDetailStoreTest extends TestCase
             ->assertSee('ในรายการเปรียบเทียบ');
     }
 
+    public function test_cart_and_order_detail_render_promptpay_qr(): void
+    {
+        $customer = User::factory()->create();
+        $product = Product::create([
+            'name' => 'AMD Ryzen 5 7600',
+            'sku' => 'AMD-7600',
+            'category' => 'cpu',
+            'price' => 8000,
+            'stock' => 3,
+        ]);
+
+        $this->actingAs($customer)
+            ->post(route('cart.add.product'), [
+                'product_id' => $product->id,
+                'quantity' => 1,
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($customer)
+            ->get(route('cart'))
+            ->assertOk()
+            ->assertSee('payment-qr-panel', false)
+            ->assertSee('data:image/svg+xml;base64,', false)
+            ->assertSee('8,000.00');
+
+        $order = \App\Models\Order::create([
+            'user_id' => $customer->id,
+            'name' => $customer->name,
+            'email' => $customer->email,
+            'phone' => $customer->phone ?? null,
+            'items' => session('cart.items', []),
+            'total' => 8000,
+            'status' => 'new',
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('orders.show', ['id' => $order->id]))
+            ->assertOk()
+            ->assertSee('สแกนชำระเงิน PromptPay')
+            ->assertSee('8,000.00')
+            ->assertSee('0649398847');
+    }
+
     public function test_cart_rejects_quantity_above_stock(): void
     {
         $customer = User::factory()->create();

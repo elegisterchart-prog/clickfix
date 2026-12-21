@@ -53,6 +53,17 @@
                 <div style="margin-top:8px; color:#64748b;">วันที่สั่งซื้อ: {{ $order->created_at?->format('Y-m-d H:i') ?? '-' }}</div>
                 <div style="margin-top:8px;">หมายเหตุ: {{ $order->notes ?? '-' }}</div>
 
+                @if (($order->status ?? '') !== 'cancelled' && ! empty($promptPaySvg))
+                    <div style="margin-top:16px;text-align:center;">
+                        <div style="font-weight:800;color:#172033;">สแกนชำระเงิน PromptPay</div>
+                        <div style="margin:8px 0;font-size:1.35rem;font-weight:900;color:#0f766e;">{{ number_format($order->total, 2) }} บาท</div>
+                        <div style="width:220px;max-width:100%;margin:0 auto;padding:12px;border:1px solid #dbe4ef;border-radius:16px;background:#fff;">
+                            <img src="{{ $promptPaySvg }}" alt="QR PromptPay ยอด {{ number_format($order->total, 2) }} บาท" style="display:block;width:100%;height:auto;">
+                        </div>
+                        <div style="margin-top:8px;font-size:.85rem;color:#64748b;">เลข PromptPay: {{ config('payment.promptpay_id') }}</div>
+                    </div>
+                @endif
+
                 @if (($order->status ?? '') !== 'cancelled')
                     <form method="POST" action="{{ route('orders.cancel', ['id' => $order->id]) }}" style="margin-top:16px;">
                         @csrf
