@@ -147,6 +147,15 @@ LLM_API_URL=http://127.0.0.1:11434/api/chat
 LLM_MODEL=your-local-model-name
 ```
 
+For Cloudflare Workers AI, use the account OpenAI-compatible endpoint and a Cloudflare API token:
+
+```dotenv
+LLM_PROVIDER=cloudflare
+LLM_API_URL=https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1/chat/completions
+LLM_API_KEY=YOUR_CLOUDFLARE_API_TOKEN
+LLM_MODEL=@cf/meta/llama-3.3-70b-instruct-fp8-fast
+```
+
 For the included Docker setup, Ollama is available to the app container at `http://ollama:11434/api/chat`. Start both services with `docker compose up -d --build`, then create the custom model once inside the Ollama container:
 
 ```bash
