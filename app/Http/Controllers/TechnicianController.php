@@ -75,6 +75,12 @@ class TechnicianController extends Controller
             $order->notes = trim(($order->notes ?? '') . "\n[ช่าง {$technicianEmail}] " . $data['message']);
         }
         $order->save();
+        $order->statusUpdates()->create([
+            'status' => 'awaiting_test',
+            'label' => 'กำลังทดสอบ/ตรวจสอบ',
+            'note' => 'ช่างอัปโหลดคลิปทดสอบสินค้า',
+            'updated_by' => Auth::id(),
+        ]);
 
         return redirect()->route('technician.order.show', ['id' => $order->id])->with('status', 'อัปโหลดคลิปเทสเรียบร้อยแล้ว');
     }
@@ -86,6 +92,12 @@ class TechnicianController extends Controller
 
         $order->status = 'dispatched';
         $order->save();
+        $order->statusUpdates()->create([
+            'status' => 'dispatched',
+            'label' => 'จัดส่งแล้ว',
+            'note' => 'ช่างยืนยันการจัดส่งสินค้า',
+            'updated_by' => Auth::id(),
+        ]);
 
         return redirect()->route('technician.dashboard')->with('status', 'ยืนยันการจัดส่งเรียบร้อยแล้ว');
     }

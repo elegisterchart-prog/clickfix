@@ -139,4 +139,5 @@ Route::middleware(['auth', \App\Http\Middleware\AdminAccess::class])->group(func
     Route::get('/admin/orders', [\App\Http\Controllers\AdminController::class, 'orders'])->name('admin.orders.index');
     Route::get('/admin/orders/{id}', [\App\Http\Controllers\AdminController::class, 'showOrder'])->name('admin.orders.show');
     Route::post('/admin/orders/{id}/assign', [\App\Http\Controllers\AdminController::class, 'assignOrder'])->name('admin.orders.assign');
+    Route::post('/admin/orders/{id}/status', [\App\Http\Controllers\AdminController::class, 'updateOrderStatus'])->name('admin.orders.status');
 });

@@ -27,7 +27,7 @@
                             <td>#{{ $order->id }}</td>
                             <td>{{ $order->name ?? ($order->user?->name ?? '-') }}</td>
                             <td>{{ number_format($order->total, 2) }} บาท</td>
-                            <td>{{ $order->status }}</td>
+                            <td>{{ $order->status_label }}</td>
                             <td>{{ $order->assigned_to ?? '-' }}</td>
                             <td>
                                 <div style="display:flex; flex-direction:column; gap:8px;">

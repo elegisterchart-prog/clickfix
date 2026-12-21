@@ -110,7 +110,7 @@
                         <tr style="border-bottom:1px solid #f1f5f9;">
                             <td>#{{ $o->id }}</td>
                             <td>{{ number_format($o->total, 2) }} บาท</td>
-                            <td>{{ $o->status }}</td>
+                            <td><span class="order-status-badge order-status-{{ $o->status }}">{{ $o->status_label }}</span></td>
                             <td>{{ $o->created_at?->format('Y-m-d H:i') ?? '-' }}</td>
                             <td><a href="{{ route('orders.show', ['id' => $o->id]) }}" class="button-secondary">ดู</a></td>
                         </tr>

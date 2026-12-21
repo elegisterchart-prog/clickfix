@@ -49,6 +49,7 @@
         <div style="width:360px;">
             <h3>การส่งคลิปเทส</h3>
             <p>อัปโหลดคลิปทดสอบหรือวิดีโอสรุปงานเพื่อให้แอดมิน/ลูกค้าตรวจสอบ</p>
+            <div style="margin-bottom:12px;">สถานะปัจจุบัน: <strong>{{ $order->status_label }}</strong></div>
 
             <form method="POST" action="{{ route('technician.order.upload', ['id' => $order->id]) }}" enctype="multipart/form-data">
                 @csrf

@@ -134,9 +134,40 @@ class AdminController extends Controller
         }
 
         $order->assigned_to = $tech->email;
+        if (in_array($order->status, ['new', 'paid'], true)) {
+            $order->status = 'awaiting_dispatch';
+            $order->statusUpdates()->create([
+                'status' => 'awaiting_dispatch',
+                'label' => 'รอจัดส่ง',
+                'note' => 'มอบหมายงานให้ช่าง',
+                'updated_by' => auth()->id(),
+            ]);
+        }
         $order->save();
 
         return redirect()->back()->with('status', 'มอบหมายงานเรียบร้อยแล้ว');
+    }
+
+    public function updateOrderStatus(Request $request, $id)
+    {
+        $data = $request->validate([
+            'status' => ['required', 'string', 'in:new,paid,awaiting_dispatch,processing,preparing,awaiting_test,dispatched,completed,cancelled'],
+            'note' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $order = Order::findOrFail($id);
+        $order->status = $data['status'];
+        $order->save();
+
+        $label = Order::statusOptions()[$data['status']] ?? $data['status'];
+        $order->statusUpdates()->create([
+            'status' => $data['status'],
+            'label' => $label,
+            'note' => $data['note'] ?? null,
+            'updated_by' => auth()->id(),
+        ]);
+
+        return redirect()->back()->with('status', 'อัปเดตสถานะคำสั่งซื้อเรียบร้อยแล้ว');
     }
 
     public function showRepair($id)

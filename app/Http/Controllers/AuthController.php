@@ -244,7 +244,7 @@ class AuthController extends Controller
     // Customer: view single order (only if belongs to them)
     public function showOrderForUser($id)
     {
-        $order = \App\Models\Order::findOrFail($id);
+        $order = \App\Models\Order::with(['statusUpdates.updater'])->findOrFail($id);
         if (! Auth::check()) abort(403);
         if ($order->user_id != Auth::id() && (! $order->email || strcasecmp($order->email, Auth::user()->email) !== 0)) {
             abort(403);
@@ -305,6 +305,12 @@ class AuthController extends Controller
 
         $order->status = 'cancelled';
         $order->save();
+        $order->statusUpdates()->create([
+            'status' => 'cancelled',
+            'label' => 'ยกเลิก',
+            'note' => 'ลูกค้าทำการยกเลิกคำสั่งซื้อ',
+            'updated_by' => Auth::id(),
+        ]);
 
         return redirect()->route('orders.show', ['id' => $order->id])->with('status', 'ยกเลิกคำสั่งซื้อเรียบร้อยแล้ว');
     }
@@ -522,6 +528,12 @@ class AuthController extends Controller
             'status' => 'new',
             'assigned_to' => null,
             'notes' => null,
+        ]);
+        $order->statusUpdates()->create([
+            'status' => 'new',
+            'label' => 'รอชำระเงิน',
+            'note' => 'สร้างคำสั่งซื้อและรอการชำระเงิน',
+            'updated_by' => Auth::id(),
         ]);
 
         // create warranty records per purchased component based on section type

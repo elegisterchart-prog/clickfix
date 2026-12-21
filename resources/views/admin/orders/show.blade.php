@@ -36,8 +36,26 @@
 
         <div style="width:320px;">
             <h3>การจัดการ</h3>
-            <div>สถานะ: <strong>{{ $order->status }}</strong></div>
+            <div>สถานะ: <strong>{{ $order->status_label }}</strong></div>
             <div style="margin-top:8px;">มอบหมายให้: <strong>{{ $order->assigned_to ?? '-' }}</strong></div>
+            <div style="margin-top:18px; padding:16px; border-radius:16px; background:#f8fafc; border:1px solid #e2e8f0;">
+                <form method="POST" action="{{ route('admin.orders.status', ['id' => $order->id]) }}">
+                    @csrf
+                    <div class="form-group">
+                        <label>อัปเดตสถานะคำสั่งซื้อ</label>
+                        <select name="status" required>
+                            @foreach (\App\Models\Order::statusOptions() as $status => $label)
+                                <option value="{{ $status }}" {{ $order->status === $status ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-top:10px;">
+                        <label>หมายเหตุลูกค้า (ไม่บังคับ)</label>
+                        <textarea name="note" rows="3" placeholder="เช่น จัดส่งแล้ว เลขพัสดุ..."></textarea>
+                    </div>
+                    <button class="button-primary" type="submit" style="margin-top:10px;">บันทึกสถานะ</button>
+                </form>
+            </div>
             <div style="margin-top:18px; padding:16px; border-radius:16px; background:#f8fafc; border:1px solid #e2e8f0;">
                 <form method="POST" action="{{ route('admin.orders.assign', ['id' => $order->id]) }}">
                     @csrf

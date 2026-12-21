@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
+<style>
+    .order-status-badge { display:inline-flex;padding:6px 10px;border:1px solid rgba(99,216,255,.18);border-radius:999px;background:rgba(99,216,255,.08);color:#63d8ff;font-size:.82rem;font-weight:800; }
+    .order-status-cancelled { border-color:rgba(255,154,163,.20);background:rgba(255,154,163,.08);color:#ff9aa3; }
+    .order-status-completed,.order-status-dispatched { border-color:rgba(115,229,179,.20);background:rgba(115,229,179,.08);color:#73e5b3; }
+</style>
 <div class="card">
     <h2>คำสั่งซื้อของฉัน</h2>
 
@@ -23,7 +28,9 @@
                         <tr style="border-bottom:1px solid #f1f5f9;">
                             <td>#{{ $o->id }}</td>
                             <td>{{ number_format($o->total, 2) }} บาท</td>
-                            <td>{{ $o->status }}</td>
+                            <td>
+                                <span class="order-status-badge order-status-{{ $o->status }}">{{ $o->status_label }}</span>
+                            </td>
                             <td>{{ $o->created_at?->format('Y-m-d H:i') ?? '-' }}</td>
                             <td style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                                 <a href="{{ route('orders.show', ['id' => $o->id]) }}" class="button-secondary">ดู</a>
